@@ -41,7 +41,7 @@ input, select {
   border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px;
 }
 input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.btn { font: inherit; font-weight: 600; font-size: 14px; border-radius: 8px; padding: 9px 16px; cursor: pointer; background: var(--accent); color: var(--surface); border: 1px solid var(--accent); }
+.btn { font: inherit; font-weight: 600; font-size: 14px; border-radius: 8px; padding: 9px 16px; cursor: pointer; background: var(--accent); color: var(--surface); border: 1px solid var(--accent); text-decoration: none; display: inline-block; }
 .btn.ghost { background: transparent; color: var(--accent); }
 .btn:disabled { opacity: .6; cursor: default; }
 .err { color: var(--ko); margin: 0; font-size: 14px; }
@@ -107,6 +107,7 @@ tr.detail td { background: var(--bg); }
   <header>
     <div><span class="eyebrow">ITIL 5 Quiz · solo per il docente</span><h1>Risultati</h1></div>
     <div class="toolbar">
+      <a class="btn ghost" href="classifica.html">Classifica</a>
       <button class="btn ghost" id="reload">Aggiorna</button>
       <button class="btn ghost" id="csv">Scarica CSV</button>
       <button class="btn ghost" id="logout">Esci</button>

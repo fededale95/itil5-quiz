@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>ITIL 5 · Classifica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Built to be projected in the room: big type, podium for the top three, full ranking below.
+   Same palette as quiz, caso and dashboard. Three views: final ranking (default), quiz, caso reale. */
+:root {
+  --bg: #F2F5F5; --surface: #FFFFFF; --fg: #1F2933; --muted: #5B6770; --line: #D3DCDE;
+  --accent: #0B5D6B; --accent-soft: #E1EFF1; --ko: #B3401F;
+  --gold: #B7860B; --gold-soft: #FBF3DC; --silver: #66737C; --silver-soft: #EDF0F2; --bronze: #A0522D; --bronze-soft: #F8ECE4;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #11181B; --surface: #182226; --fg: #E4ECEE; --muted: #93A3A9; --line: #2B3A3F;
+    --accent: #5FB8C6; --accent-soft: #1B3339; --ko: #F0977A;
+    --gold: #E8C15A; --gold-soft: #332B14; --silver: #B8C3C9; --silver-soft: #262F33; --bronze: #E09A6E; --bronze-soft: #35241A;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.45;
+  padding: 28px max(16px, env(safe-area-inset-left, 0px)) 40px max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+.narrow { max-width: 420px; }
+header { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { margin: 2px 0 0; font-size: 32px; line-height: 1.15; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+label { font-weight: 600; font-size: 14px; display: flex; flex-direction: column; gap: 6px; }
+input { font: inherit; font-size: 15px; font-weight: 400; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; }
+input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn { font: inherit; font-weight: 600; font-size: 14px; border-radius: 8px; padding: 9px 16px; cursor: pointer; background: var(--accent); color: var(--surface); border: 1px solid var(--accent); text-decoration: none; display: inline-block; }
+.btn.ghost { background: transparent; color: var(--accent); }
+.btn:disabled { opacity: .6; cursor: default; }
+.err { color: var(--ko); margin: 0; font-size: 14px; }
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+.tabs { display: inline-flex; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 4px; gap: 4px; flex-wrap: wrap; }
+.tab { font: inherit; font-size: 16px; font-weight: 600; border: 0; border-radius: 9px; padding: 10px 18px; background: transparent; color: var(--muted); cursor: pointer; }
+.tab[aria-selected="true"] { background: var(--accent); color: var(--surface); }
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.opts { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; font-size: 14px; color: var(--muted); }
+.opts label { flex-direction: row; align-items: center; gap: 8px; font-weight: 500; font-size: 14px; color: var(--muted); }
+.opts input[type="date"] { padding: 6px 10px; font-size: 14px; }
+.rule { margin: 0; color: var(--muted); font-size: 15px; }
+.rule b { color: var(--fg); }
+
+.podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: end; }
+.pod { border-radius: 14px; padding: 18px 16px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; border: 1px solid var(--line); background: var(--surface); }
+.pod .pos { font-family: var(--font-mono); font-size: 14px; font-weight: 600; letter-spacing: .06em; padding: 3px 12px; border-radius: 999px; }
+.pod .name { font-size: 24px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.pod .val { font-size: 40px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.05; }
+.pod .sub { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pod.p1 { background: var(--gold-soft); border-color: var(--gold); padding-top: 30px; padding-bottom: 30px; }
+.pod.p1 .pos { background: var(--gold); color: var(--surface); }
+.pod.p1 .val { color: var(--gold); }
+.pod.p2 { background: var(--silver-soft); border-color: var(--silver); padding-top: 22px; padding-bottom: 22px; }
+.pod.p2 .pos { background: var(--silver); color: var(--surface); }
+.pod.p3 { background: var(--bronze-soft); border-color: var(--bronze); }
+.pod.p3 .pos { background: var(--bronze); color: var(--surface); }
+.pod.empty { visibility: hidden; }
+
+table { width: 100%; border-collapse: collapse; font-size: 18px; }
+th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-mono); font-size: 12px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.pos { font-family: var(--font-mono); font-weight: 600; color: var(--accent); width: 64px; }
+td.tot { font-weight: 700; }
+td.miss { color: var(--muted); }
+.empty-msg { color: var(--muted); text-align: center; padding: 30px 0; font-size: 17px; }
+.stamp { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.credit { margin: 8px auto 0; max-width: 680px; text-align: center; font-size: 12.5px; color: var(--muted); }
+.credit b { font-weight: 600; color: var(--fg); }
+[hidden] { display: none !important; }
+@media (max-width: 720px) {
+  h1 { font-size: 26px; }
+  .podium { grid-template-columns: 1fr; }
+  .pod.empty { display: none; }
+  .pod .val { font-size: 32px; }
+  table { font-size: 15px; }
+  .hide-sm { display: none; }
+}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+
+<div class="wrap narrow" id="login-view" hidden>
+  <header><div><span class="eyebrow">ITIL 5 · Nimbus Winter Event 2026</span><h1>Classifica</h1></div></header>
+  <form class="card" id="login" novalidate>
+    <label>Email<input id="email" type="email" autocomplete="username" required></label>
+    <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
+    <p class="err" id="login-err" role="alert" hidden></p>
+    <button class="btn" type="submit" id="login-btn">Accedi</button>
+  </form>
+</div>
+
+<div class="wrap" id="app-view" hidden>
+  <header>
+    <div><span class="eyebrow">ITIL 5 · Nimbus Winter Event 2026</span><h1>Classifica</h1></div>
+    <div class="toolbar">
+      <a class="btn ghost" href="admin.html">Dashboard</a>
+      <button class="btn ghost" id="reload">Aggiorna</button>
+      <button class="btn ghost" id="logout">Esci</button>
+    </div>
+  </header>
+  <p class="err" id="app-err" role="alert" hidden></p>
+
+  <div class="bar">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-view="final" aria-selected="true">Classifica finale</button>
+      <button class="tab" role="tab" data-view="quiz" aria-selected="false">Quiz</button>
+      <button class="tab" role="tab" data-view="caso" aria-selected="false">Caso reale</button>
+    </div>
+    <div class="opts">
+      <label>Dal <input id="from" type="date"></label>
+      <label><input id="auto" type="checkbox" checked> Aggiorna ogni 30 s</label>
+      <span class="stamp" id="stamp"></span>
+    </div>
+  </div>
+
+  <p class="rule" id="rule"></p>
+  <section class="podium" id="podium"></section>
+  <section class="card" id="table-card"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></section>
+</div>
+
+<footer class="credit">Creato da <b>fededale95</b> per il Nimbus Winter Event 2026</footer>
+
+<script>
+const CFG = window.QUIZ_CONFIG || {};
+const URL_ = (CFG.supabaseUrl || "").replace(/\/$/, "");
+const KEY = CFG.supabaseAnonKey || "";
+const QUIZ_ID = "itil5-parte1", CASO_ID = "itil5-caso";
+const W_QUIZ = 0.4, W_CASO = 0.6;
+const $ = id => document.getElementById(id);
+let session = null, rows = [], view = "final", timer = null;
+
+// ---------- auth (same Supabase user and session as admin.html) ----------
+function esc(t) { return String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function show(v) { $("login-view").hidden = v !== "login"; $("app-view").hidden = v !== "app"; }
+function saveSession(s) {
+  session = s ? { access_token: s.access_token, refresh_token: s.refresh_token, expires_at: s.expires_at || Math.floor(Date.now() / 1000) + (s.expires_in || 3600) } : null;
+  if (session) sessionStorage.setItem("itil5-admin", JSON.stringify(session)); else sessionStorage.removeItem("itil5-admin");
+}
+async function auth(grant, body) {
+  const r = await fetch(`${URL_}/auth/v1/token?grant_type=${grant}`, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const code = j.error_code || j.error || "";
+    const it = { invalid_credentials: "Email o password non corretti.", invalid_grant: "Email o password non corretti.", email_not_confirmed: "L'utente non è confermato in Supabase." }[code];
+    throw new Error(it || `Accesso non riuscito: ${j.msg || j.error_description || r.status}`);
+  }
+  return j;
+}
+async function token() {
+  if (!session) throw new Error("no-session");
+  if (session.expires_at - 60 < Date.now() / 1000) saveSession(await auth("refresh_token", { refresh_token: session.refresh_token }));
+  return session.access_token;
+}
+async function api(path, opts = {}) {
+  const r = await fetch(`${URL_}/rest/v1/${path}`, { ...opts, headers: { apikey: KEY, Authorization: `Bearer ${await token()}`, ...(opts.headers || {}) } });
+  if (r.status === 401) { saveSession(null); stopAuto(); show("login"); throw new Error("Sessione scaduta, accedi di nuovo."); }
+  if (!r.ok) throw new Error(`Errore ${r.status}: ${(await r.text()).slice(0, 200)}`);
+  return r.json();
+}
+function appError(msg) { $("app-err").textContent = msg || ""; $("app-err").hidden = !msg; }
+
+// ---------- data ----------
+async function load() {
+  $("reload").disabled = true;
+  try {
+    const admin = await api("quiz_admins?select=user_id");
+    if (!admin.length) { appError("Questo utente non è abilitato a vedere i risultati (manca in quiz_admins)."); return; }
+    const out = [];
+    for (let from = 0; ; from += 1000) {
+      const page = await api("quiz_results?select=created_at,quiz_id,name,score,total&order=created_at.asc", { headers: { Range: `${from}-${from + 999}` } });
+      out.push(...page);
+      if (page.length < 1000) break;
+    }
+    rows = out; appError("");
+    $("stamp").textContent = "agg. " + new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    draw();
+  } catch (e) { appError(e.message); }
+  finally { $("reload").disabled = false; }
+}
+
+// Same person across quiz and caso: case, accents and extra spaces do not matter.
+const norm = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+const pctOf = r => r.total ? r.score / r.total * 100 : 0;
+
+// First attempt per person for one quiz_id (rows are oldest first).
+function firstAttempts(quizId) {
+  const from = $("from").value ? new Date($("from").value + "T00:00:00") : null;
+  const m = new Map();
+  rows.forEach(r => {
+    if (r.quiz_id !== quizId || (from && new Date(r.created_at) < from)) return;
+    const k = norm(r.name);
+    if (!m.has(k)) m.set(k, r);
+  });
+  return m;
+}
+
+// Sort by value (desc) then name; equal values share the position (1, 2, 2, 4).
+function ranked(list) {
+  list.sort((a, b) => b.value - a.value || a.name.localeCompare(b.name, "it"));
+  let prev = null, pos = 0;
+  return list.map((e, i) => {
+    const v = Math.round(e.value * 100) / 100;
+    if (v !== prev) { pos = i + 1; prev = v; }
+    return { ...e, pos };
+  });
+}
+
+const fmt1 = v => v.toLocaleString("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const fmtPct = v => Math.round(v) + "%";
+
+function build() {
+  const q = firstAttempts(QUIZ_ID), c = firstAttempts(CASO_ID);
+  if (view === "quiz" || view === "caso") {
+    const m = view === "quiz" ? q : c;
+    return ranked([...m.values()].map(r => ({ name: r.name.trim(), value: pctOf(r), score: r.score, total: r.total })));
+  }
+  const keys = new Set([...q.keys(), ...c.keys()]);
+  return ranked([...keys].map(k => {
+    const rq = q.get(k), rc = c.get(k);
+    const qp = rq ? pctOf(rq) : null, cp = rc ? pctOf(rc) : null;
+    const first = [rq, rc].filter(Boolean).sort((a, b) => new Date(a.created_at) - new Date(b.created_at))[0];
+    return { name: first.name.trim(), qp, cp, value: W_QUIZ * (qp || 0) + W_CASO * (cp || 0) };
+  }));
+}
+
+function draw() {
+  const list = build();
+  const isFinal = view === "final";
+  $("rule").innerHTML = isFinal
+    ? `Punteggio finale su 100 = <b>40%</b> quiz + <b>60%</b> caso reale. Conta il primo tentativo di ognuno; chi non ha fatto una parte prende 0 in quella parte.`
+    : `Conta il primo tentativo di ognuno. A pari punteggio, stessa posizione.`;
+
+  const valueText = e => isFinal ? fmt1(e.value) : fmtPct(e.value);
+  const subText = e => isFinal
+    ? `quiz ${e.qp === null ? "–" : fmtPct(e.qp)} · caso ${e.cp === null ? "–" : fmtPct(e.cp)}`
+    : `${e.score} / ${e.total} risposte giuste`;
+
+  // Podium: 2nd, 1st, 3rd so the winner stands in the middle.
+  const top = list.slice(0, 3);
+  const slot = (e, cls) => e
+    ? `<div class="pod p${Math.min(e.pos, 3)}"><span class="pos">${e.pos}°</span><span class="name">${esc(e.name)}</span><span class="val">${valueText(e)}</span><span class="sub">${subText(e)}</span></div>`
+    : `<div class="pod empty ${cls}"></div>`;
+  $("podium").innerHTML = list.length ? slot(top[1], "") + slot(top[0], "") + slot(top[2], "") : "";
+  $("podium").hidden = !list.length;
+  // On phones (one column) keep 1st on top.
+  if (window.matchMedia("(max-width: 720px)").matches) $("podium").innerHTML = slot(top[0], "") + slot(top[1], "") + slot(top[2], "");
+
+  $("thead").innerHTML = isFinal
+    ? `<tr><th>Pos</th><th>Nome</th><th class="num hide-sm">Quiz (40%)</th><th class="num hide-sm">Caso (60%)</th><th class="num">Totale</th></tr>`
+    : `<tr><th>Pos</th><th>Nome</th><th class="num hide-sm">Risposte giuste</th><th class="num">%</th></tr>`;
+  const rest = list.slice(3);
+  $("tbody").innerHTML = rest.map(e => isFinal
+    ? `<tr><td class="pos">${e.pos}°</td><td>${esc(e.name)}</td><td class="num hide-sm ${e.qp === null ? "miss" : ""}">${e.qp === null ? "–" : fmtPct(e.qp)}</td><td class="num hide-sm ${e.cp === null ? "miss" : ""}">${e.cp === null ? "–" : fmtPct(e.cp)}</td><td class="num tot">${fmt1(e.value)}</td></tr>`
+    : `<tr><td class="pos">${e.pos}°</td><td>${esc(e.name)}</td><td class="num hide-sm">${e.score} / ${e.total}</td><td class="num tot">${fmtPct(e.value)}</td></tr>`
+  ).join("");
+  $("table-card").hidden = !rest.length && !!list.length;
+  if (!list.length) $("tbody").innerHTML = `<tr><td colspan="5" class="empty-msg">Ancora nessun risultato.</td></tr>`;
+}
+
+// ---------- events ----------
+function startAuto() { stopAuto(); if ($("auto").checked) timer = setInterval(() => { if (!document.hidden && session) load(); }, 30000); }
+function stopAuto() { if (timer) clearInterval(timer); timer = null; }
+
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+  view = t.dataset.view;
+  document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x === t));
+  draw();
+}));
+$("from").addEventListener("input", draw);
+$("auto").addEventListener("change", startAuto);
+$("reload").addEventListener("click", load);
+window.addEventListener("resize", () => { if (rows.length) draw(); });
+$("login").addEventListener("submit", async e => {
+  e.preventDefault();
+  const err = $("login-err"); err.hidden = true;
+  if (!$("email").value.includes("@")) { err.textContent = "Inserisci l'email completa, per esempio nome@dominio.it."; err.hidden = false; return; }
+  $("login-btn").disabled = true;
+  try {
+    saveSession(await auth("password", { email: $("email").value.trim(), password: $("password").value }));
+    $("password").value = "";
+    show("app"); load(); startAuto();
+  } catch (x) { err.textContent = x.message; err.hidden = false; }
+  finally { $("login-btn").disabled = false; }
+});
+$("logout").addEventListener("click", async () => {
+  try { await fetch(`${URL_}/auth/v1/logout`, { method: "POST", headers: { apikey: KEY, Authorization: `Bearer ${session?.access_token}` } }); } catch (_) {}
+  saveSession(null); stopAuto(); rows = []; show("login");
+});
+
+if (!URL_ || !KEY) {
+  show("login");
+  $("login-err").textContent = "Supabase non è ancora configurato: compila config.js.";
+  $("login-err").hidden = false; $("login-btn").disabled = true;
+} else {
+  try { session = JSON.parse(sessionStorage.getItem("itil5-admin")); } catch (_) {}
+  if (session) { show("app"); load(); startAuto(); } else show("login");
+}
+</script>
+</body>
+</html>

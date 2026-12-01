@@ -7,6 +7,7 @@ Pagina statica, nessuna dipendenza da installare: funziona da telefono e da PC.
 |---|---|
 | `index.html` | Il quiz. All'inizio chiede il nome; a fine quiz salva il risultato su Supabase. |
 | `admin.html` | Dashboard dei risultati, protetta da email e password (Supabase Auth). |
+| `classifica.html` | Classifiche (quiz, caso reale, finale) da proiettare in aula, con lo stesso login della dashboard. |
 | `config.js` | URL del progetto Supabase e anon key, usati da entrambe le pagine. |
 | `supabase/setup.sql` | Tabella `quiz_results` e permessi (RLS): il quiz può solo scrivere, solo gli admin leggono. |
 | `caso/` | Esercizio individuale sul caso reale (quattro missioni), con il suo QR `caso/qr.png`. |
@@ -64,3 +65,14 @@ Online su `https://<utente>.github.io/itil5-quiz/caso/`. `caso/qr.png` è il QR 
   vedi anche le risposte giuste per missione.
 - La pagina è pubblica e non nomina il cliente: la costante `CLIENTE` vale «il cliente». Per mostrare il nome basta cambiarla.
 - Il progresso resta salvato nel browser, così chi ricarica la pagina non perde le risposte.
+
+## Classifica (`classifica.html`)
+
+Stesso login di `admin.html` (dalla dashboard c'è il pulsante «Classifica»). Tre viste: classifica finale, quiz, caso reale.
+
+- Conta il **primo tentativo** di ogni persona per ciascuna parte; i tentativi successivi non cambiano la classifica.
+- La stessa persona è riconosciuta dal nome, senza badare a maiuscole, accenti e spazi in più.
+- Punteggio finale su 100 = 40% della percentuale del quiz + 60% della percentuale del caso reale.
+  Chi non ha fatto una delle due parti prende 0 in quella parte. Pesi in `W_QUIZ` e `W_CASO`.
+- A pari punteggio, stessa posizione. Il filtro «Dal» esclude i tentativi di prova fatti prima dell'evento.
+- Si aggiorna da sola ogni 30 secondi.
