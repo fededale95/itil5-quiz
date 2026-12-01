@@ -205,8 +205,10 @@ async function load() {
     }
     all = rows;
     const quizzes = [...new Set([...Object.keys(QUIZ_NAMES), ...all.map(r => r.quiz_id)])];
-    const cur = $("quiz").value || quizzes[0];
-    $("quiz").innerHTML = quizzes.map(q => `<option value="${esc(q)}"${q === cur ? " selected" : ""}>${esc(QUIZ_NAMES[q] || q)}</option>`).join("");
+    const count = q => all.filter(r => r.quiz_id === q).length;
+    // First load: open on the part with the most recent attempt (rows come newest first).
+    const cur = $("quiz").value || (all[0] && all[0].quiz_id) || quizzes[0];
+    $("quiz").innerHTML = quizzes.map(q => `<option value="${esc(q)}"${q === cur ? " selected" : ""}>${esc(QUIZ_NAMES[q] || q)} (${count(q)})</option>`).join("");
     draw();
   } catch (e) { appError(e.message); }
   finally { $("reload").disabled = false; }
