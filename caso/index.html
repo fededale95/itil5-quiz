@@ -195,8 +195,11 @@ button.mslot:focus-visible, .mcard:focus-visible { outline: 2px solid var(--acce
 // To show it, set CLIENTE to the name, for example "ARIA".
 const CLIENTE = "il cliente";
 const Cl = CLIENTE.charAt(0).toUpperCase() + CLIENTE.slice(1);
+// Articulated prepositions: "del cliente" / "al cliente" with the default, "di ARIA" / "a ARIA" with a name.
+const DEL_CL = /^il /i.test(CLIENTE) ? "del " + CLIENTE.slice(3) : "di " + CLIENTE;
+const AL_CL = /^il /i.test(CLIENTE) ? "al " + CLIENTE.slice(3) : "a " + CLIENTE;
 
-const ACT = ["Scoprire", "Progettare", "Acquisire", "Costruire", "Mettere in esercizio", "Far funzionare", "Erogare", "Supportare"];
+const ACT = ["Scoprire (Discover)", "Progettare (Design)", "Acquisire (Acquire)", "Costruire (Build)", "Mettere in esercizio (Transition)", "Far funzionare (Operate)", "Erogare (Deliver)", "Supportare (Support)"];
 const ROLES = ["Fornitore del servizio", "Sponsor", "Cliente", "Utente", "Fornitore di prodotti digitali"];
 const PR = ["Concentrarsi sul valore", "Partire dallo stato attuale", "Procedere in modo iterativo con feedback",
   "Collaborare e promuovere la visibilità", "Pensare e lavorare in modo olistico", "Mantenere semplicità e praticità", "Ottimizzare e automatizzare"];
@@ -217,7 +220,7 @@ const MISSIONS = [
           "Si installano i server, si configura la rete virtuale, si collega HCX tra i due ambienti e si fanno i test.",
           "Con HCX la prima rete e le sue macchine virtuali passano sul nuovo cluster, che entra in produzione.",
           "Il nuovo cluster viene monitorato ogni giorno: capacità, prestazioni, allarmi, aggiornamenti pianificati.",
-          `Le applicazioni di ${CLIENTE} continuano a servire i loro utenti, ora dal nuovo cluster.`,
+          `Le applicazioni ${DEL_CL} continuano a servire i loro utenti, ora dal nuovo cluster.`,
           "Dopo la migrazione una macchina virtuale è lenta: si apre un incidente e si ripristina il servizio."
         ],
         notes: [
@@ -240,8 +243,8 @@ const MISSIONS = [
         labels: ROLES,
         cards: [
           `Nimbus Reply, che progetta e segue la migrazione per ${CLIENTE}.`,
-          `La direzione di ${CLIENTE} che approva il budget del progetto.`,
-          `Il team infrastruttura di ${CLIENTE}, che definisce requisiti e risultati attesi e collauda.`,
+          `La direzione ${DEL_CL} che approva il budget del progetto.`,
+          `Il team infrastruttura ${DEL_CL}, che definisce requisiti e risultati attesi e collauda.`,
           "Chi ogni giorno usa le applicazioni ospitate su quei server.",
           "Dell, Broadcom, Cisco, Check Point."
         ],
@@ -256,7 +259,7 @@ const MISSIONS = [
       { s: `Il servizio è progettato su misura per ${CLIENTE}, con un contratto e obiettivi di risultato concordati. Che tipo di relazione è?`,
         ask: "Che tipo di relazione di servizio è?", o: ["Base", "Cooperativa", "Collaborativa"], a: 1,
         e: "Cooperativa: servizi configurati sul cliente, accordi orientati agli outcome, obiettivo il miglioramento. Base sarebbe un servizio standard a catalogo; collaborativa richiede obiettivi strategici condivisi, spesso senza un accordo formale." },
-      { s: `Quale di questi è un costo che il progetto toglie a ${CLIENTE}?`, ask: "Costi rimossi e introdotti",
+      { s: `Quale di questi è un costo che il progetto toglie ${AL_CL}?`, ask: "Costi rimossi e introdotti",
         o: ["Il canone del cloud in affitto", "L'acquisto dei nuovi server", "La gestione dell'hardware in casa", "Il costo del progetto di migrazione"], a: 0,
         e: "Il canone di VMware Cloud on AWS sparisce. Le altre tre voci sono costi introdotti. C'è valore se ciò che si toglie pesa più di ciò che si aggiunge." },
       { s: "E quale di questi è un rischio che il progetto introduce?", ask: "Rischi rimossi e introdotti",
@@ -292,7 +295,7 @@ const MISSIONS = [
         o: [PR[6], PR[1], PR[0], PR[5]], a: 1, e: "Partire dallo stato attuale: prima di costruire da zero, si guarda cosa c'è già e si riusa ciò che funziona." },
       { s: "Si migra una rete alla volta e si verifica prima di passare alla successiva.",
         o: [PR[4], PR[5], PR[2], PR[3]], a: 2, e: "Procedere in modo iterativo con feedback: passi piccoli, verificati, che riducono il rischio." },
-      { s: `Prima di decidere l'ordine delle reti si chiede a ${CLIENTE} quali applicazioni contano di più per i suoi utenti.`,
+      { s: `Prima di decidere l'ordine delle reti si chiede ${AL_CL} quali applicazioni contano di più per i suoi utenti.`,
         o: [PR[0], PR[3], PR[1], PR[6]], a: 0, e: "Concentrarsi sul valore: le priorità le dà ciò che conta per il consumatore, non la comodità tecnica." },
       { s: "Nel piano si considerano insieme rete, storage, firewall, backup, monitoraggio e le persone che gestiranno il nuovo cluster.",
         o: [PR[5], PR[4], PR[2], PR[0]], a: 1, e: "Pensare e lavorare in modo olistico: nessun pezzo funziona da solo, persone comprese." },
