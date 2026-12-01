@@ -147,101 +147,97 @@ h1 { margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700; text-wrap: 
 <script>
 const QS = [
   { cat: "Valore", q: "Quale frase descrive meglio un outcome (risultato)?",
-    o: ["Un report mensile prodotto dal fornitore", "Un esito per una parte interessata reso possibile da uno o più output", "Una funzionalità del servizio", "Una metrica di disponibilità"],
-    a: 1, e: "L'outcome è l'esito per la parte interessata. Il report (A) è un output: un deliverable di un'attività, ciò che il fornitore produce." },
+    o: ["Un report mensile prodotto dal fornitore", "Un esito per una parte interessata reso possibile da uno o più output", "Una funzionalità del servizio", "Una metrica di disponibilità"], },
   { cat: "Prodotto e servizio", q: "Quale di queste è la definizione di «servizio»?",
-    o: ["Una configurazione delle risorse di un'organizzazione progettata per offrire valore a un consumatore", "Un mezzo per abilitare la co-creazione del valore favorendo gli outcome desiderati, senza che il consumatore debba gestire costi e rischi specifici", "Una descrizione formale di uno o più servizi per un gruppo di consumatori", "Un insieme di metriche che definiscono la qualità prevista o raggiunta"],
-    a: 1, e: "La firma della definizione è «senza dover gestire costi e rischi specifici». A è il prodotto, C l'offerta di servizio, D il livello di servizio." },
+    o: ["Una configurazione delle risorse di un'organizzazione progettata per offrire valore a un consumatore", "Un mezzo per abilitare la co-creazione del valore favorendo gli outcome desiderati, senza che il consumatore debba gestire costi e rischi specifici", "Una descrizione formale di uno o più servizi per un gruppo di consumatori", "Un insieme di metriche che definiscono la qualità prevista o raggiunta"], },
   { cat: "Relazioni", q: "Chi, in una relazione di servizio, autorizza il budget per il consumo del servizio?",
-    o: ["Cliente", "Utente", "Sponsor", "Fornitore del servizio"],
-    a: 2, e: "Lo sponsor autorizza il budget. Il cliente definisce i requisiti e si assume la responsabilità degli outcome; l'utente usa il servizio." },
+    o: ["Cliente", "Utente", "Sponsor", "Fornitore del servizio"], },
   { cat: "Ciclo di vita", q: "Quale attività del ciclo di vita ha lo scopo di procurare o allocare le risorse necessarie per realizzare il prodotto?",
-    o: ["Scoprire (Discover)", "Progettare (Design)", "Acquisire (Acquire)", "Costruire (Build)"],
-    a: 2, e: "Acquisire procura o alloca le risorse. Costruire crea, configura e testa le soluzioni tecnologiche." },
+    o: ["Scoprire (Discover)", "Progettare (Design)", "Acquisire (Acquire)", "Costruire (Build)"], },
   { cat: "Qualità", q: "Quale categoria di qualità descrive «quanto il servizio è disponibile e sicuro»?",
-    o: ["Utilità (utility)", "Garanzia (warranty)", "User Experience", "Sostenibilità"],
-    a: 1, e: "La garanzia è «come funziona il servizio», idoneo all'uso: disponibilità, capacità, sicurezza, continuità. L'utilità è «cosa fa», idoneo allo scopo." },
+    o: ["Utilità (utility)", "Garanzia (warranty)", "User Experience", "Sostenibilità"], },
   { cat: "Valore", q: "Un'azienda sposta i server nel cloud: non deve più comprare hardware, ma paga un canone mensile. Il canone è un esempio di:",
-    o: ["Costo rimosso", "Costo introdotto", "Rischio introdotto", "Outcome negativo"],
-    a: 1, e: "Il canone è un costo introdotto dal servizio. L'hardware che non si compra più è un costo rimosso. C'è valore se i lati positivi superano quelli negativi." },
+    o: ["Costo rimosso", "Costo introdotto", "Rischio introdotto", "Outcome negativo"], },
   { cat: "Ciclo di vita", q: "Il team monitora server e reti, pianifica i lavori e verifica che il rinnovo dei certificati sia in atto. Quale attività del ciclo di vita sta svolgendo?",
-    o: ["Mettere in esercizio (Transition)", "Far funzionare (Operate)", "Erogare (Deliver)", "Supportare (Support)"],
-    a: 1, e: "Far funzionare mantiene e monitora prodotti e sistemi di supporto, dietro le quinte. Erogare è il contatto diretto con gli utenti, Supportare ripristina quando qualcosa si rompe." },
+    o: ["Mettere in esercizio (Transition)", "Far funzionare (Operate)", "Erogare (Deliver)", "Supportare (Support)"], },
   { cat: "Prodotto e servizio", q: "Un'offerta di servizio può includere:",
-    o: ["Beni, accesso alle risorse e azioni del servizio", "Solo prodotti digitali", "SLA e metriche di qualità", "Principi guida e governance"],
-    a: 0, e: "Un'offerta combina tre forme di interazione: trasferimento di beni (con la proprietà), accesso alle risorse (senza proprietà) e azioni del servizio svolte dal fornitore." },
+    o: ["Beni, accesso alle risorse e azioni del servizio", "Solo prodotti digitali", "SLA e metriche di qualità", "Principi guida e governance"], },
   { cat: "Relazioni", q: "Quale tipo di relazione di servizio si concentra su innovazione e crescita, con obiettivi condivisi e spesso senza un accordo formale?",
-    o: ["Base (basic)", "Cooperativa (cooperative)", "Collaborativa (partnership)", "Transazionale (transactional)"],
-    a: 2, e: "Collaborativa: allineamento strategico e alta fiducia. La base punta a supporto ed efficienza, la cooperativa a miglioramento ed efficacia." },
+    o: ["Base (basic)", "Cooperativa (cooperative)", "Collaborativa (partnership)", "Transazionale (transactional)"], },
   { cat: "Quattro dimensioni", q: "Quale di queste NON è una delle quattro dimensioni della gestione di prodotti e servizi?",
-    o: ["Organizzazioni e persone", "Partner e fornitori", "Governance e conformità", "Flussi del valore e processi"],
-    a: 2, e: "Le quattro dimensioni sono Organizzazioni e persone, Informazioni e tecnologia, Partner e fornitori, Flussi del valore e processi. La governance è un componente del Value System, che vediamo nel prossimo blocco." },
+    o: ["Organizzazioni e persone", "Partner e fornitori", "Governance e conformità", "Flussi del valore e processi"], },
   { cat: "Qualità", q: "Come si chiama un accordo documentato tra un fornitore e un cliente che identifica i servizi e il livello concordato di ciascuno?",
-    o: ["Livello di servizio", "Accordo sul livello di servizio (SLA)", "Offerta di servizio", "Relazione di servizio"],
-    a: 1, e: "È lo SLA. Il livello di servizio è l'insieme di metriche; lo SLA è il documento concordato che le contiene." },
+    o: ["Livello di servizio", "Accordo sul livello di servizio (SLA)", "Offerta di servizio", "Relazione di servizio"], },
   { cat: "Ciclo di vita", q: "Quale attività ripristina il normale funzionamento dei prodotti e l'erogazione dei servizi quando necessario?",
-    o: ["Far funzionare (Operate)", "Erogare (Deliver)", "Mettere in esercizio (Transition)", "Supportare (Support)"],
-    a: 3, e: "Supportare ripristina: incidenti, disastri, problemi. Far funzionare garantisce le prestazioni concordate del prodotto; Erogare eroga i servizi basati sui prodotti live." },
+    o: ["Far funzionare (Operate)", "Erogare (Deliver)", "Mettere in esercizio (Transition)", "Supportare (Support)"], },
   { cat: "Quattro dimensioni", q: "Una nuova normativa sulla protezione dei dati è un fattore esterno di tipo:",
-    o: ["Politico", "Legale", "Sociale", "Tecnologico"],
-    a: 1, e: "Legale: i requisiti legali impongono obblighi su protezione dei dati, sicurezza e contratti. Rientra nei fattori PESTLE che influenzano tutte e quattro le dimensioni." },
+    o: ["Politico", "Legale", "Sociale", "Tecnologico"], },
   { cat: "ITIL 5", q: "In ITIL 5, a cosa corrisponde la catena del valore?",
-    o: ["Alle 34 pratiche di gestione", "Alle 8 attività del ciclo di vita dei prodotti e dei servizi", "Ai 7 principi guida", "Alle 4 dimensioni"],
-    a: 1, e: "Le otto attività del ciclo di vita, da Scoprire a Supportare, formano insieme la catena del valore. In ITIL 4 le attività erano sei." },
+    o: ["Alle 34 pratiche di gestione", "Alle 8 attività del ciclo di vita dei prodotti e dei servizi", "Ai 7 principi guida", "Alle 4 dimensioni"], },
   { cat: "Ciclo di vita", q: "Quali due affermazioni sul ciclo di vita dei prodotti e dei servizi sono corrette?",
     list: ["Le attività vanno eseguite sempre in sequenza.", "Le attività possono essere svolte in parallelo, ripetute o rivisitate.", "Le otto attività formano la catena del valore.", "Il ciclo di vita riguarda solo lo sviluppo del prodotto, non l'erogazione del servizio."],
-    o: ["1 e 3", "2 e 3", "2 e 4", "1 e 4"],
-    a: 1, e: "Le attività non sono sequenziali né lineari e insieme formano la catena del valore. Il ciclo copre sia il prodotto (Scoprire–Costruire) sia il servizio (Erogare–Supportare)." }
+    o: ["1 e 3", "2 e 3", "2 e 4", "1 e 4"], }
 ];
 const LETTERS = ["A", "B", "C", "D"];
-let order, idx, answers, shuffle = false, saved = false;
-let player = "";
-try { player = localStorage.getItem("itil5-quiz-name") || ""; } catch (_) {}
+// The answers are not in this page: each answer is checked by Supabase (quiz_answer), once per question,
+// and the score is computed there (quiz_finish). See supabase/secure.sql.
+const QUIZ_ID = (window.QUIZ_CONFIG || {}).quizId || "itil5-parte1";
+let order, idx, answers, results, shuffle = false, attempt = null, busy = false, finishing = null;
+let player = "", pin = "";
+try { player = localStorage.getItem("itil5-quiz-name") || ""; pin = sessionStorage.getItem("itil5-pin") || ""; } catch (_) {}
 const card = document.getElementById("card");
 const rail = document.getElementById("rail");
 const CFG = window.QUIZ_CONFIG || {};
 const DB_ON = !!(CFG.supabaseUrl && CFG.supabaseAnonKey);
 
+function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"); }
+
+async function rpc(fn, args) {
+  let r;
+  try {
+    r = await fetch(`${CFG.supabaseUrl}/rest/v1/rpc/${fn}`, {
+      method: "POST", headers: { apikey: CFG.supabaseAnonKey, "Content-Type": "application/json" }, body: JSON.stringify(args)
+    });
+  } catch (_) { throw new Error("Connessione assente: controlla la rete e riprova."); }
+  const j = await r.json().catch(() => null);
+  if (!r.ok) throw new Error((j && j.message) || `Errore del server (${r.status}).`);
+  if (j && j.error) { const e = new Error(j.error); e.code = j.code; throw e; }
+  return j;
+}
+
 function askName(msg) {
-  order = null;
+  order = null; attempt = null;
   rail.innerHTML = QS.map(() => "<span></span>").join("");
   let h = `<form class="who" id="who" novalidate>`;
   h += `<label for="name">Come ti chiami?</label>`;
-  h += `<input id="name" name="name" type="text" autocomplete="name" maxlength="80" placeholder="Nome e cognome" value="${esc(player).replace(/"/g, "&quot;")}">`;
+  h += `<input id="name" name="name" type="text" autocomplete="name" maxlength="80" placeholder="Nome e cognome" value="${esc(player)}">`;
+  h += `<label for="pin">PIN dell'evento</label>`;
+  h += `<input id="pin" name="pin" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="Lo trovi sulla slide" value="${esc(pin)}">`;
   if (msg) h += `<p class="err" role="alert">${esc(msg)}</p>`;
-  h += `<div class="actions"><span class="hint">${QS.length} domande · circa 10 minuti</span><button class="btn" type="submit">Inizia il quiz</button></div>`;
+  h += `<div class="actions"><span class="hint">${QS.length} domande · circa 10 minuti</span><button class="btn" type="submit" id="go">Inizia il quiz</button></div>`;
   h += `</form>`;
   card.innerHTML = h;
   const input = document.getElementById("name");
-  input.focus({ preventScroll: true });
-  document.getElementById("who").addEventListener("submit", e => {
+  (player ? document.getElementById("pin") : input).focus({ preventScroll: true });
+  document.getElementById("who").addEventListener("submit", async e => {
     e.preventDefault();
     const v = input.value.replace(/\s+/g, " ").trim();
     if (v.length < 2) return askName("Scrivi il tuo nome per iniziare.");
-    player = v;
-    try { localStorage.setItem("itil5-quiz-name", v); } catch (_) {}
-    start(false);
+    if (!DB_ON) return askName("Il quiz non è collegato al server: avvisa il docente.");
+    player = v; pin = document.getElementById("pin").value.trim();
+    try { localStorage.setItem("itil5-quiz-name", v); sessionStorage.setItem("itil5-pin", pin); } catch (_) {}
+    const go = document.getElementById("go"); go.disabled = true; go.textContent = "Un attimo…";
+    try { await start(false); } catch (x) { askName(x.message); }
   });
 }
 
-async function saveResult(right, pct) {
-  if (!DB_ON) return null;
-  const detail = order.map((qi, i) => ({ n: qi + 1, q: QS[qi].q, cat: QS[qi].cat, scelta: answers[i], corretta: QS[qi].a }));
-  try {
-    const r = await fetch(`${CFG.supabaseUrl}/rest/v1/quiz_results`, {
-      method: "POST",
-      headers: { apikey: CFG.supabaseAnonKey, "Content-Type": "application/json", Prefer: "return=minimal" },
-      body: JSON.stringify({ quiz_id: CFG.quizId || "itil5", name: player, score: right, total: order.length, pct, shuffled: shuffle, answers: detail })
-    });
-    return r.ok;
-  } catch (_) { return false; }
-}
-
-function start(randomize) {
-  shuffle = !!randomize; saved = false;
+async function start(randomize) {
+  const r = await rpc("quiz_start", { p_quiz: QUIZ_ID, p_name: player, p_pin: pin });
+  attempt = r.attempt; finishing = null;
+  shuffle = !!randomize;
   order = QS.map((_, i) => i);
   if (shuffle) for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
-  idx = 0; answers = new Array(QS.length).fill(null);
+  idx = 0; answers = new Array(QS.length).fill(null); results = new Array(QS.length).fill(null);
   render();
 }
 
@@ -249,38 +245,36 @@ function drawRail() {
   rail.innerHTML = "";
   order.forEach((qi, i) => {
     const s = document.createElement("span");
-    const a = answers[i];
-    if (a !== null) s.className = a === QS[qi].a ? "ok" : "ko";
+    if (results[i]) s.className = results[i].ok ? "ok" : "ko";
     else if (i === idx) s.className = "cur";
     rail.appendChild(s);
   });
 }
 
-function esc(t) { return t.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
-
-function render() {
+function render(err) {
   drawRail();
   if (idx >= order.length) return renderEnd();
   const q = QS[order[idx]];
+  const res = results[idx];
   const chosen = answers[idx];
-  const done = chosen !== null;
-  const correctSoFar = answers.filter((a, i) => a !== null && a === QS[order[i]].a).length;
+  const done = !!res;
+  const correctSoFar = results.filter(r => r && r.ok).length;
   let h = `<div class="meta"><span class="num">Domanda ${idx + 1} / ${order.length} · ${correctSoFar} corrette</span><span class="chip">${q.cat}</span></div>`;
   h += `<p class="q">${esc(q.q)}</p>`;
   if (q.list) h += `<ol class="q-list">${q.list.map(l => `<li>${esc(l)}</li>`).join("")}</ol>`;
   h += `<div class="opts">`;
   q.o.forEach((o, i) => {
     let cls = "opt";
-    if (done) { if (i === q.a) cls += " right"; else if (i === chosen) cls += " wrong"; else cls += " dim"; }
-    h += `<button class="${cls}" id="opt-${i}" data-i="${i}" ${done ? "disabled" : ""}><span class="k">${LETTERS[i]}</span><span>${esc(o)}</span></button>`;
+    if (done) { if (i === res.correct) cls += " right"; else if (i === chosen) cls += " wrong"; else cls += " dim"; }
+    h += `<button class="${cls}" id="opt-${i}" data-i="${i}" ${done || busy ? "disabled" : ""}><span class="k">${LETTERS[i]}</span><span>${esc(o)}</span></button>`;
   });
   h += `</div>`;
   if (done) {
-    const ok = chosen === q.a;
-    h += `<div class="fb ${ok ? "ok" : "ko"}"><strong>${ok ? "Giusto." : `Sbagliato. La risposta corretta è ${LETTERS[q.a]}.`}</strong><span>${esc(q.e)}</span></div>`;
+    h += `<div class="fb ${res.ok ? "ok" : "ko"}"><strong>${res.ok ? "Giusto." : `Sbagliato. La risposta corretta è ${LETTERS[res.correct]}.`}</strong><span>${esc(res.explanation || "")}</span></div>`;
     h += `<div class="actions"><span class="hint">Invio per continuare</span><button class="btn" id="next">${idx === order.length - 1 ? "Vedi il risultato" : "Domanda successiva"}</button></div>`;
   } else {
-    h += `<div class="actions"><span class="hint">Tastiera: A–D oppure 1–4</span></div>`;
+    if (err) h += `<p class="err" role="alert">${esc(err)}</p>`;
+    h += `<div class="actions"><span class="hint">${busy ? "Verifica in corso…" : "Tastiera: A–D oppure 1–4"}</span></div>`;
   }
   card.innerHTML = h;
   card.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => pick(+b.dataset.i)));
@@ -288,43 +282,56 @@ function render() {
   if (n) { n.addEventListener("click", next); n.focus({ preventScroll: true }); }
 }
 
-function pick(i) { if (answers[idx] !== null) return; answers[idx] = i; render(); }
+async function pick(i) {
+  if (results[idx] || busy) return;
+  busy = true; answers[idx] = i; render();
+  const at = idx;
+  try {
+    const r = await rpc("quiz_answer", { p_attempt: attempt, p_q: "q" + (order[at] + 1), p_answer: i });
+    if (r.repeated && r.answer !== undefined) answers[at] = r.answer;
+    results[at] = { ok: r.ok, correct: r.correct, explanation: r.explanation };
+    busy = false; render();
+  } catch (x) {
+    busy = false; answers[at] = null;
+    if (x.code === "attempt") return askName(x.message);
+    render(x.message);
+  }
+}
 function next() { idx++; render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
 
 function renderEnd() {
-  const right = answers.filter((a, i) => a === QS[order[i]].a).length;
+  const right = results.filter(r => r && r.ok).length;
   const pct = Math.round(right / order.length * 100);
   const pass = pct >= 65;
-  const wrong = order.map((qi, i) => ({ q: QS[qi], a: answers[i] })).filter(x => x.a !== x.q.a);
+  const wrong = order.map((qi, i) => ({ q: QS[qi], a: answers[i], r: results[i] })).filter(x => !x.r.ok);
   let h = `<div class="meta"><span class="num">Risultato</span><span class="verdict ${pass ? "pass" : "fail"}">${pass ? "Sopra la soglia" : "Sotto la soglia"}</span></div>`;
   h += `<div class="score"><span class="big">${right}</span><span class="of">/ ${order.length} · ${pct}%</span></div>`;
   h += `<p class="note">All'esame servono 26 risposte giuste su 40 (65%). Per stare tranquillo punta all'80% nelle simulazioni.</p>`;
   if (wrong.length) {
     h += `<div class="review"><h2>Da ripassare (${wrong.length})</h2>`;
     wrong.forEach(x => {
-      h += `<div class="rv"><span class="rq">${esc(x.q.q)}</span><span class="ry">Hai risposto: ${LETTERS[x.a]}) ${esc(x.q.o[x.a])}</span><span class="ra">Corretta: <b>${LETTERS[x.q.a]}) ${esc(x.q.o[x.q.a])}</b> · ${esc(x.q.e)}</span></div>`;
+      h += `<div class="rv"><span class="rq">${esc(x.q.q)}</span><span class="ry">Hai risposto: ${LETTERS[x.a]}) ${esc(x.q.o[x.a])}</span><span class="ra">Corretta: <b>${LETTERS[x.r.correct]}) ${esc(x.q.o[x.r.correct])}</b> · ${esc(x.r.explanation || "")}</span></div>`;
     });
     h += `</div>`;
   } else {
     h += `<p class="note">Nessun errore. Prova di nuovo in ordine casuale per verificare che non stai ricordando la sequenza.</p>`;
   }
   h += `<div class="actions"><button class="btn ghost" id="again">Ricomincia</button><button class="btn" id="shuffle">Ricomincia in ordine casuale</button></div>`;
-  h += `<div class="actions"><span class="saved" id="saved">${DB_ON ? "Salvataggio del risultato…" : ""}</span><button class="link" id="who-change">Non sei ${esc(player)}? Cambia nome</button></div>`;
+  h += `<div class="actions"><span class="saved" id="saved">Salvataggio del risultato…</span><button class="link" id="who-change">Non sei ${esc(player)}? Cambia nome</button></div>`;
   card.innerHTML = h;
-  document.getElementById("again").addEventListener("click", () => start(false));
-  document.getElementById("shuffle").addEventListener("click", () => start(true));
+  const restart = rnd => async () => { try { await start(rnd); window.scrollTo({ top: 0 }); } catch (x) { askName(x.message); } };
+  document.getElementById("again").addEventListener("click", restart(false));
+  document.getElementById("shuffle").addEventListener("click", restart(true));
   document.getElementById("who-change").addEventListener("click", () => askName());
-  if (!saved && DB_ON) {
-    saved = true;
-    saveResult(right, pct).then(ok => {
-      const s = document.getElementById("saved");
-      if (!s) return;
-      s.textContent = ok ? `Risultato salvato a nome di ${player}.` : "Non è stato possibile salvare il risultato.";
-      if (!ok) s.classList.add("ko");
-    });
-  } else if (saved) {
-    document.getElementById("saved").textContent = "";
-  }
+  if (!finishing) finishing = rpc("quiz_finish", { p_attempt: attempt, p_shuffled: shuffle });
+  finishing.then(r => {
+    const s = document.getElementById("saved");
+    if (s) s.textContent = `Risultato salvato a nome di ${player}: ${r.score} / ${r.total}.`;
+  }, x => {
+    finishing = null;
+    const s = document.getElementById("saved");
+    if (s) { s.textContent = "Non è stato possibile salvare il risultato: " + x.message; s.classList.add("ko"); }
+  });
 }
 
 document.addEventListener("keydown", e => {
@@ -333,8 +340,8 @@ document.addEventListener("keydown", e => {
   const k = e.key.toUpperCase();
   let i = LETTERS.indexOf(k);
   if (i < 0 && "1234".includes(k) && k.length === 1) i = +k - 1;
-  if (i >= 0 && answers[idx] === null && i < QS[order[idx]].o.length) { e.preventDefault(); pick(i); }
-  else if (e.key === "Enter" && answers[idx] !== null && document.activeElement?.id !== "next") { e.preventDefault(); next(); }
+  if (i >= 0 && !results[idx] && i < QS[order[idx]].o.length) { e.preventDefault(); pick(i); }
+  else if (e.key === "Enter" && results[idx] && document.activeElement?.id !== "next") { e.preventDefault(); next(); }
 });
 
 askName();

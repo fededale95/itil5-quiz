@@ -1,0 +1,5 @@
+# Answer keys: they live only in Supabase (quiz_private.keys) and on this PC, never in the public repo.
+supabase/private/
+# Copies unpacked from the zips, they still contain the answers.
+itil5-quiz/
+qrcode-quiz.png

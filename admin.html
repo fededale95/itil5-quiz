@@ -132,6 +132,15 @@ tr.detail td { background: var(--bg); }
     </div>
   </section>
 
+  <section class="card" id="open-card" hidden>
+    <h2>Tentativi iniziati e non finiti</h2>
+    <p class="muted" style="margin:0;font-size:14px">Chi apre un tentativo e lo abbandona può averlo fatto per vedere le soluzioni prima del tentativo vero. Le domande già risposte sono contate dal server.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Iniziato</th><th>Nome</th><th class="num">Risposte</th></tr></thead>
+      <tbody id="open-rows"></tbody>
+    </table></div>
+  </section>
+
   <section class="card" id="missions-card" hidden>
     <h2>Risposte giuste per missione</h2>
     <div class="miss" id="missions"></div>
@@ -155,7 +164,7 @@ const LETTERS = ["A", "B", "C", "D"];
 // Quiz rows store {scelta, corretta} as option indexes; caso rows store {ok, r (given), g (right), m (mission)}.
 const okOf = a => a.ok !== undefined ? !!a.ok : a.scelta === a.corretta;
 const $ = id => document.getElementById(id);
-let session = null, all = [], openId = null;
+let session = null, all = [], openId = null, openAttempts = [];
 
 function esc(t) { return String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 function show(view) { $("login-view").hidden = view !== "login"; $("app-view").hidden = view !== "app"; }
@@ -209,6 +218,8 @@ async function load() {
       if (page.length < 1000) break;
     }
     all = rows;
+    // Unfinished attempts (server-side checking, supabase/secure.sql). Missing function = older setup: skip.
+    openAttempts = await api("rpc/quiz_open_attempts", { method: "POST", body: "{}" }).catch(() => []);
     const quizzes = [...new Set([...Object.keys(QUIZ_NAMES), ...all.map(r => r.quiz_id)])];
     const count = q => all.filter(r => r.quiz_id === q).length;
     // First load: open on the part with the most recent attempt (rows come newest first).
@@ -290,6 +301,11 @@ function draw() {
     stats.set(a.q, s);
   }));
   const list = [...stats.values()].map(s => ({ ...s, p: Math.round(s.wrong / s.n * 100) })).sort((a, b) => b.p - a.p || b.n - a.n);
+  const qsel = $("quiz").value, from = $("from").value ? new Date($("from").value + "T00:00:00") : null;
+  const open = (openAttempts || []).filter(o => o.quiz_id === qsel && (!from || new Date(o.created_at) >= from));
+  $("open-card").hidden = !open.length;
+  $("open-rows").innerHTML = open.map(o => `<tr><td>${fmtDate(o.created_at)}</td><td>${esc(o.name)}</td><td class="num">${o.answered} / ${o.total}</td></tr>`).join("");
+
   $("miss").innerHTML = list.length
     ? list.map(s => `<div class="mq"><span>${esc(s.q)}</span><span class="bar" title="${s.wrong} errori su ${s.n}"><span style="width:${s.p}%"></span></span><span class="p">${s.p}%</span></div>`).join("")
     : `<p class="empty">Nessun dato.</p>`;
@@ -298,7 +314,8 @@ function draw() {
 function csv() {
   const rows = filtered();
   const qs = [...new Set(rows.flatMap(r => (r.answers || []).map(a => a.q)))];
-  const cell = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  // Cells starting with = + - @ (or tab/CR) would run as formulas in Excel: prefix them with an apostrophe.
+  const cell = v => { let s = String(v ?? ""); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
   const head = ["data", "nome", "quiz", "punti", "totale", "percentuale", "esito", "ordine", ...qs.map((_, i) => `D${i + 1}`)];
   const lines = rows.map(r => {
     const byQ = new Map((r.answers || []).map(a => [a.q, okOf(a) ? "OK" : "KO"]));
