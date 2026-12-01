@@ -9,6 +9,7 @@ Pagina statica, nessuna dipendenza da installare: funziona da telefono e da PC.
 | `admin.html` | Dashboard dei risultati, protetta da email e password (Supabase Auth). |
 | `config.js` | URL del progetto Supabase e anon key, usati da entrambe le pagine. |
 | `supabase/setup.sql` | Tabella `quiz_results` e permessi (RLS): il quiz può solo scrivere, solo gli admin leggono. |
+| `caso/` | Esercizio individuale sul caso reale (quattro missioni), con il suo QR `caso/qr.png`. |
 
 ## Configurare Supabase (una volta)
 
@@ -46,3 +47,15 @@ Le domande sono nell'array `QS` dentro `index.html`. Ogni domanda ha:
 - `e`: spiegazione mostrata dopo la risposta
 
 Se cambi il numero di domande, aggiorna anche `grid-template-columns: repeat(15, 1fr)` nella classe `.rail`.
+
+## Caso reale (`caso/`)
+
+Esercizio individuale della seconda parte pratica: quattro missioni sul caso di migrazione presentato in aula
+(ciclo di vita, relazioni e valore, flusso del valore, principi e miglioramento), 29 domande, circa 8 minuti.
+Online su `https://<utente>.github.io/itil5-quiz/caso/`. `caso/qr.png` è il QR di quell'indirizzo, già nelle slide.
+
+- Le missioni sono nell'array `MISSIONS` dentro `caso/index.html`. Ogni domanda ha `s` (situazione), `o` (opzioni),
+  `a` (indice della risposta giusta) ed `e` (spiegazione); quella con `type: "order"` ha `steps` già nell'ordine giusto
+  e la pagina li mescola.
+- La pagina è pubblica e non nomina il cliente: la costante `CLIENTE` vale «il cliente». Per mostrare il nome basta cambiarla.
+- Il progresso resta salvato nel browser, così chi ricarica la pagina non perde le risposte.

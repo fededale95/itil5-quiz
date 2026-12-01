@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ITIL 5 Caso reale</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Same look as the quiz in the parent folder. One card at a time, mission rail on top, phone first. */
+:root {
+  --bg: #F2F5F5; --surface: #FFFFFF; --fg: #1F2933; --muted: #5B6770; --line: #D3DCDE;
+  --accent: #0B5D6B; --accent-soft: #E1EFF1;
+  --ok: #2F7A3A; --ok-soft: #E6F3E8; --ko: #B3401F; --ko-soft: #FBEBE5;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11181B; --surface: #182226; --fg: #E4ECEE; --muted: #93A3A9; --line: #2B3A3F;
+    --accent: #5FB8C6; --accent-soft: #1B3339; --ok: #7CCB86; --ok-soft: #1C3222;
+    --ko: #F0977A; --ko-soft: #3A2119; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11181B; --surface: #182226; --fg: #E4ECEE; --muted: #93A3A9; --line: #2B3A3F;
+  --accent: #5FB8C6; --accent-soft: #1B3339; --ok: #7CCB86; --ok-soft: #1C3222;
+  --ko: #F0977A; --ko-soft: #3A2119; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px 48px;
+  -webkit-text-size-adjust: 100%;
+}
+.wrap { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+header { display: flex; flex-direction: column; gap: 4px; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { margin: 0; font-size: 24px; line-height: 1.2; font-weight: 700; text-wrap: balance; }
+
+.missions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.m { display: flex; flex-direction: column; gap: 5px; }
+.m .lab { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m.cur .lab { color: var(--accent); font-weight: 600; }
+.m .bar { display: flex; gap: 2px; }
+.m .bar span { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
+.m .bar span.cur { background: var(--accent); }
+.m .bar span.ok { background: var(--ok); }
+.m .bar span.ko { background: var(--ko); }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.meta { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.num { font-family: var(--font-mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.chip { font-family: var(--font-mono); font-size: 11px; letter-spacing: .04em; color: var(--accent); background: var(--accent-soft); padding: 3px 8px; border-radius: 999px; }
+.ask { margin: 0; font-size: 14px; color: var(--muted); }
+.sit { margin: 0; font-size: 17px; line-height: 1.45; font-weight: 600; text-wrap: pretty; }
+.sit.boxed { border-left: 3px solid var(--accent); padding: 4px 0 4px 12px; }
+p { margin: 0; }
+.lead { font-size: 16px; }
+.muted { color: var(--muted); font-size: 14px; }
+.facts { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+.facts li { display: grid; grid-template-columns: 86px 1fr; gap: 8px; }
+.facts b { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; padding-top: 2px; }
+.mlist { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.mlist li { display: flex; gap: 10px; align-items: baseline; font-size: 15px; }
+.mlist .n { font-family: var(--font-mono); font-weight: 600; color: var(--accent); }
+
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opts.grid { display: grid; grid-template-columns: 1fr 1fr; }
+.opt {
+  display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; min-height: 48px;
+  font: inherit; font-size: 15px; line-height: 1.3; color: var(--fg); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer;
+  transition: border-color .15s, background .15s; -webkit-tap-highlight-color: transparent;
+}
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt:focus-visible, .btn:focus-visible, .step:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.opt:disabled { cursor: default; }
+.opt .k {
+  flex: none; width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center;
+  font-family: var(--font-mono); font-size: 12px; font-weight: 600; border: 1px solid var(--line); color: var(--muted);
+}
+.opt.right { border-color: var(--ok); background: var(--ok-soft); }
+.opt.right .k { background: var(--ok); border-color: var(--ok); color: var(--surface); }
+.opt.wrong { border-color: var(--ko); background: var(--ko-soft); }
+.opt.wrong .k { background: var(--ko); border-color: var(--ko); color: var(--surface); }
+.opt.dim { opacity: .5; }
+
+/* ordering exercise */
+.seq { display: flex; flex-direction: column; gap: 6px; }
+.slot { display: flex; gap: 10px; align-items: center; min-height: 40px; border: 1px dashed var(--line); border-radius: 10px; padding: 8px 12px; font-size: 15px; color: var(--muted); }
+.slot.filled { border-style: solid; color: var(--fg); background: var(--accent-soft); border-color: transparent; }
+.slot.right { background: var(--ok-soft); }
+.slot.wrong { background: var(--ko-soft); }
+.slot .n { flex: none; font-family: var(--font-mono); font-weight: 600; font-size: 13px; width: 18px; color: var(--accent); }
+.slot .fix { margin-left: auto; font-size: 12.5px; color: var(--ko); text-align: right; }
+.pool { display: flex; flex-wrap: wrap; gap: 8px; }
+.step {
+  font: inherit; font-size: 14.5px; line-height: 1.3; color: var(--fg); background: var(--surface); text-align: left;
+  border: 1px solid var(--accent); border-radius: 10px; padding: 10px 12px; cursor: pointer; min-height: 44px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fb { border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
+.fb.ok { background: var(--ok-soft); }
+.fb.ko { background: var(--ko-soft); }
+.fb.ok strong { color: var(--ok); }
+.fb.ko strong { color: var(--ko); }
+
+.actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.btn {
+  font: inherit; font-weight: 600; font-size: 15px; border-radius: 10px; padding: 11px 18px; cursor: pointer; min-height: 44px;
+  background: var(--accent); color: var(--surface); border: 1px solid var(--accent);
+}
+.btn.ghost { background: transparent; color: var(--accent); }
+.btn:disabled { opacity: .4; cursor: default; }
+.btn.wide { width: 100%; }
+
+.score { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.score .big { font-size: 52px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.score .of { font-size: 20px; color: var(--muted); }
+.bd { display: flex; flex-direction: column; gap: 8px; }
+.bd .row { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; font-size: 14px; }
+.bd .row .v { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--muted); }
+.bd .track { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.bd .track i { display: block; height: 100%; background: var(--ok); }
+.review { display: flex; flex-direction: column; gap: 10px; }
+.review h2 { margin: 0; font-size: 16px; }
+.rv { border-top: 1px solid var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 3px; font-size: 14px; }
+.rv .rq { font-weight: 600; }
+.rv .ry { color: var(--ko); }
+.rv .ra { color: var(--muted); }
+.rv .ra b { color: var(--ok); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .opt { transition: none; } }
+@media (max-width: 400px) { .card { padding: 16px; } h1 { font-size: 21px; } .sit { font-size: 16px; } }
+@media (max-width: 340px) { .opts.grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">ITIL (Version 5) · Corso interno Nimbus · Pratica 2</span>
+    <h1>Il caso reale in quattro missioni</h1>
+  </header>
+  <div class="missions" id="missions" aria-hidden="true"></div>
+  <main class="card" id="card" aria-live="polite"></main>
+</div>
+
+<script>
+// The client is not named on purpose: the page is public, the name is given in the room.
+// To show it, set CLIENTE to the name, for example "ARIA".
+const CLIENTE = "il cliente";
+const Cl = CLIENTE.charAt(0).toUpperCase() + CLIENTE.slice(1);
+
+const ACT = ["Scoprire", "Progettare", "Acquisire", "Costruire", "Mettere in esercizio", "Far funzionare", "Erogare", "Supportare"];
+const ROLES = ["Fornitore del servizio", "Sponsor", "Cliente", "Utente", "Fornitore di prodotti digitali"];
+const PR = ["Concentrarsi sul valore", "Partire dallo stato attuale", "Procedere in modo iterativo con feedback",
+  "Collaborare e promuovere la visibilità", "Pensare e lavorare in modo olistico", "Mantenere semplicità e praticità", "Ottimizzare e automatizzare"];
+
+// type "pick": s = situation, o = options, a = index of the right one, e = explanation.
+// type "order": steps listed in the right order (shown shuffled).
+const MISSIONS = [
+  { name: "Ciclo di vita", short: "1 Ciclo",
+    intro: "Otto momenti del progetto. Per ognuno scegli in quale delle otto attività del ciclo di vita dei prodotti e dei servizi cade.",
+    ask: "In quale attività del ciclo di vita siamo?", grid: true,
+    items: [
+      { s: `${Cl} vuole uscire da VMware Cloud on AWS: si raccolgono esigenze, vincoli e quanta capacità servirà nei prossimi anni.`, o: ACT, a: 0,
+        e: "Scoprire: capire esigenze, opportunità e vincoli prima di decidere la soluzione." },
+      { s: "Nimbus scrive il progetto di dettaglio del nuovo cluster: reti, cablaggio, storage, firewall.", o: ACT, a: 1,
+        e: "Progettare: definire una soluzione che rispetti i requisiti raccolti in Scoprire." },
+      { s: "Si ordinano i server Dell e le licenze VMware e HCX, e si ingaggia il fornitore che configurerà lo storage.", o: ACT, a: 2,
+        e: "Acquisire: procurare o allocare le risorse, comprese quelle dei fornitori." },
+      { s: "Si installano i server, si configura la rete virtuale, si collega HCX tra i due ambienti e si fanno i test.", o: ACT, a: 3,
+        e: "Costruire: creare, configurare e testare la soluzione, prima che serva qualcuno." },
+      { s: "Con HCX la prima rete e le sue macchine virtuali passano sul nuovo cluster, che entra in produzione.", o: ACT, a: 4,
+        e: "Mettere in esercizio: portare in produzione ciò che è stato costruito. Qui avviene una rete alla volta." },
+      { s: "Il nuovo cluster viene monitorato ogni giorno: capacità, prestazioni, allarmi, aggiornamenti pianificati.", o: ACT, a: 5,
+        e: "Far funzionare: mantenere le prestazioni concordate, dietro le quinte." },
+      { s: `Le applicazioni di ${CLIENTE} continuano a servire i loro utenti, ora dal nuovo cluster.`, o: ACT, a: 6,
+        e: "Erogare: il servizio raggiunge gli utenti. È il momento in cui il valore si vede." },
+      { s: "Dopo la migrazione una macchina virtuale è lenta: si apre un incidente e si ripristina il servizio.", o: ACT, a: 7,
+        e: "Supportare: ripristinare il normale funzionamento quando qualcosa va storto. Spesso riporta a Scoprire." }
+    ] },
+  { name: "Relazioni e valore", short: "2 Relazioni",
+    intro: "Chi fa cosa nel progetto, che relazione c'è tra le parti, e cosa cambia nei costi e nei rischi.",
+    ask: "Che ruolo ha nella relazione di servizio?",
+    items: [
+      { s: `Nimbus Reply, che progetta e segue la migrazione per ${CLIENTE}.`, o: ROLES, a: 0,
+        e: "Fornitore del servizio: eroga il servizio di progettazione e migrazione." },
+      { s: `La direzione di ${CLIENTE} che approva il budget del progetto.`, o: ROLES, a: 1,
+        e: "Sponsor: autorizza il budget per il consumo del servizio." },
+      { s: `Il team infrastruttura di ${CLIENTE}, che definisce requisiti e risultati attesi e collauda.`, o: ROLES, a: 2,
+        e: "Cliente: definisce i requisiti e si assume la responsabilità degli outcome." },
+      { s: "Chi ogni giorno usa le applicazioni ospitate su quei server.", o: ROLES, a: 3,
+        e: "Utente: usa il servizio. Spesso non sa nemmeno che c'è stata una migrazione, ed è un buon segno." },
+      { s: "Dell, Broadcom, Cisco, Check Point.", o: ROLES, a: 4,
+        e: "Forniscono i prodotti (server, VMware e HCX, rete, firewall) su cui il servizio si basa." },
+      { s: `Il servizio è progettato su misura per ${CLIENTE}, con un contratto e obiettivi di risultato concordati. Che tipo di relazione è?`,
+        ask: "Che tipo di relazione di servizio è?", o: ["Base", "Cooperativa", "Collaborativa"], a: 1,
+        e: "Cooperativa: servizi configurati sul cliente, accordi orientati agli outcome, obiettivo il miglioramento. Base sarebbe un servizio standard a catalogo; collaborativa richiede obiettivi strategici condivisi, spesso senza un accordo formale." },
+      { s: `Quale di questi è un costo che il progetto toglie a ${CLIENTE}?`, ask: "Costi rimossi e introdotti",
+        o: ["Il canone del cloud in affitto", "L'acquisto dei nuovi server", "La gestione dell'hardware in casa", "Il costo del progetto di migrazione"], a: 0,
+        e: "Il canone di VMware Cloud on AWS sparisce. Le altre tre voci sono costi introdotti. C'è valore se ciò che si toglie pesa più di ciò che si aggiunge." },
+      { s: "E quale di questi è un rischio che il progetto introduce?", ask: "Rischi rimossi e introdotti",
+        o: ["Che il canone del cloud aumenti al rinnovo", "Restare legati a un unico fornitore cloud", "Un disservizio mentre si spostano le macchine virtuali", "Nessuno: si riusano storage e rete esistenti"], a: 2,
+        e: "Il disservizio durante la migrazione è un rischio nuovo, da gestire con finestre concordate e piani di rientro. I primi due sono rischi che il progetto toglie." }
+    ] },
+  { name: "Flusso del valore", short: "3 Flusso",
+    intro: "Il flusso «migrare una rete con HCX»: l'ordine dei passi, dove si aspetta e quanto è efficiente.",
+    items: [
+      { type: "order", ask: "Tocca i passi nell'ordine giusto",
+        s: "Metti in ordine i passi per migrare una rete, dalla richiesta alla verifica.",
+        steps: ["Richiesta di migrare la rete", "Pianificazione con " + CLIENTE, "Approvazione del change", "Estensione della rete con HCX",
+          "Spostamento delle macchine virtuali", "Passaggio definitivo della rete", "Verifica con chi gestisce le applicazioni"],
+        e: "Prima si decide e si autorizza, poi HCX estende la rete tra i due ambienti, sposta le macchine virtuali senza cambiare indirizzo IP e infine la rete passa del tutto sul nuovo cluster. La verifica chiude il flusso." },
+      { s: "Dove si aspetta di più, di solito, in questo flusso?", ask: "Tempo di attesa",
+        o: ["Mentre HCX sposta le macchine virtuali", `Nell'attesa della finestra di change concordata con ${CLIENTE}`, "Durante la verifica finale", "Durante l'estensione della rete"], a: 1,
+        e: "Il lavoro tecnico è rapido; si aspetta tra un team e l'altro, per approvazioni e finestre di intervento. È lì che si guadagna tempo." },
+      { s: "Per una rete servono 6 ore di lavoro vero, ma dalla richiesta alla verifica passano 5 giorni lavorativi da 8 ore (40 ore). Qual è l'efficienza del flusso?",
+        ask: "Efficienza del flusso", o: ["6%", "15%", "40%", "85%"], a: 1,
+        e: "Efficienza = tempo di lavoro / lead time = 6 / 40 = 15%. L'85% del tempo si aspetta." },
+      { s: `Per Nimbus, il flusso «migrare una rete per ${CLIENTE}» è…`, ask: "Principale o abilitante?",
+        o: ["Un flusso principale", "Un flusso abilitante"], a: 0,
+        e: "Principale: crea valore direttamente per il cliente, come previsto dal modello operativo." },
+      { s: "E «preparare storage e reti del nuovo cluster», che serve a tutte le migrazioni?", ask: "Principale o abilitante?",
+        o: ["Un flusso principale", "Un flusso abilitante"], a: 1,
+        e: "Abilitante: crea valore per clienti interni e rende possibili i flussi principali." }
+    ] },
+  { name: "Principi e miglioramento", short: "4 Principi",
+    intro: "Quali principi guida si vedono nelle scelte del progetto, e come si imposta un miglioramento.",
+    ask: "Quale principio guida si vede qui?",
+    items: [
+      { s: "Si riusano lo storage e la rete già presenti nel data center invece di comprarne di nuovi.",
+        o: [PR[6], PR[1], PR[0], PR[5]], a: 1, e: "Partire dallo stato attuale: prima di costruire da zero, si guarda cosa c'è già e si riusa ciò che funziona." },
+      { s: "Si migra una rete alla volta e si verifica prima di passare alla successiva.",
+        o: [PR[4], PR[5], PR[2], PR[3]], a: 2, e: "Procedere in modo iterativo con feedback: passi piccoli, verificati, che riducono il rischio." },
+      { s: `Prima di decidere l'ordine delle reti si chiede a ${CLIENTE} quali applicazioni contano di più per i suoi utenti.`,
+        o: [PR[0], PR[3], PR[1], PR[6]], a: 0, e: "Concentrarsi sul valore: le priorità le dà ciò che conta per il consumatore, non la comodità tecnica." },
+      { s: "Nel piano si considerano insieme rete, storage, firewall, backup, monitoraggio e le persone che gestiranno il nuovo cluster.",
+        o: [PR[5], PR[4], PR[2], PR[0]], a: 1, e: "Pensare e lavorare in modo olistico: nessun pezzo funziona da solo, persone comprese." },
+      { s: `${Cl}, Nimbus e il fornitore dello storage lavorano su un unico piano condiviso con lo stato di ogni rete.`,
+        o: [PR[1], PR[6], PR[3], PR[4]], a: 2, e: "Collaborare e promuovere la visibilità: tutti vedono le stesse informazioni, le attese tra team emergono prima." },
+      { s: "I controlli dopo ogni migrazione, prima fatti a mano, vengono semplificati e poi affidati a uno script.",
+        o: [PR[2], PR[6], PR[5], PR[0]], a: 1, e: "Ottimizzare e automatizzare: prima si semplifica il lavoro, poi lo si automatizza." },
+      { s: "Volete ridurre il tempo per migrare una rete. «Oggi servono in media 5 giorni» risponde a quale domanda del modello di miglioramento continuo?",
+        ask: "Miglioramento continuo", o: ["Qual è la visione?", "Dove siamo ora?", "Dove vogliamo arrivare?", "Come ci arriviamo?"], a: 1,
+        e: "Dove siamo ora: la baseline, meglio se con un numero, da cui misurare il miglioramento." },
+      { s: "«Arrivare a 2 giorni per rete entro la fine del progetto» risponde invece a…",
+        ask: "Miglioramento continuo", o: ["Qual è la visione?", "Dove siamo ora?", "Dove vogliamo arrivare?", "Come ci arriviamo?"], a: 2,
+        e: "Dove vogliamo arrivare: un obiettivo misurabile e con una scadenza." }
+    ] }
+];
+
+// flat list of items with mission index
+const FLAT = [];
+MISSIONS.forEach((m, mi) => m.items.forEach((it, ii) => FLAT.push({ mi, ii, it })));
+const KEY = "itil5-caso-v1";
+const LET = "ABCDEFGH";
+let st; // { pos: -1 intro | index into FLAT | FLAT.length end, ans: [], shown: {mission index: true}, orders: {} }
+
+const card = document.getElementById("card");
+const mbar = document.getElementById("missions");
+
+function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.ans) && s.ans.length === FLAT.length) return s; } catch (e) {}
+  return null;
+}
+function fresh() { return { pos: -1, ans: new Array(FLAT.length).fill(null), shown: {}, orders: {}, cur: [] }; }
+function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+function shuffled(n) { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function isRight(k) {
+  const it = FLAT[k].it, a = st.ans[k];
+  if (a === null) return null;
+  if (it.type === "order") return a.every((v, i) => v === i);
+  return a === it.a;
+}
+
+function drawMissions() {
+  const curM = st.pos >= 0 && st.pos < FLAT.length ? FLAT[st.pos].mi : -1;
+  mbar.innerHTML = MISSIONS.map((m, mi) => {
+    const bars = FLAT.map((f, k) => ({ f, k })).filter(x => x.f.mi === mi).map(x => {
+      const r = isRight(x.k);
+      const c = r === true ? "ok" : r === false ? "ko" : x.k === st.pos ? "cur" : "";
+      return `<span class="${c}"></span>`;
+    }).join("");
+    return `<div class="m ${mi === curM ? "cur" : ""}"><span class="lab">${esc(m.short)}</span><div class="bar">${bars}</div></div>`;
+  }).join("");
+}
+
+function render() {
+  drawMissions();
+  if (st.pos < 0) return renderIntro();
+  if (st.pos >= FLAT.length) return renderEnd();
+  const f = FLAT[st.pos];
+  if (f.ii === 0 && !st.shown[f.mi]) return renderMissionIntro(f.mi);
+  if (f.it.type === "order") return renderOrder();
+  renderPick();
+}
+
+function renderIntro() {
+  card.innerHTML = `
+    <div class="meta"><span class="num">Prima di iniziare</span><span class="chip">circa 8 minuti</span></div>
+    <p class="lead">Il caso è quello che abbiamo appena visto in aula: ${esc(CLIENTE)}, ente pubblico, riporta i suoi server virtuali da un cloud in affitto a un data center proprio.</p>
+    <ul class="facts">
+      <li><b>Oggi</b><span>VMware Cloud on AWS: un data center VMware in affitto nel cloud di Amazon.</span></li>
+      <li><b>Domani</b><span>Un nuovo cluster di server Dell nel data center, riusando storage e rete esistenti.</span></li>
+      <li><b>Come</b><span>HCX sposta le macchine virtuali una rete alla volta, senza cambiare gli indirizzi IP.</span></li>
+      <li><b>Chi</b><span>${esc(Cl)}, Nimbus Reply (progetto e migrazione), un fornitore per lo storage, Dell, Broadcom, Cisco, Check Point.</span></li>
+    </ul>
+    <ol class="mlist">${MISSIONS.map((m, i) => `<li><span class="n">${i + 1}</span><span><b>${esc(m.name)}</b> · ${m.items.length} ${m.items.length === 1 ? "domanda" : "domande"}</span></li>`).join("")}</ol>
+    <p class="muted">Dopo ogni risposta vedi subito se è giusta e perché. Alla fine trovi il punteggio per missione.</p>
+    <button class="btn wide" id="go">Inizia</button>`;
+  document.getElementById("go").addEventListener("click", () => { st.pos = 0; save(); render(); });
+}
+
+function renderMissionIntro(mi) {
+  const m = MISSIONS[mi];
+  card.innerHTML = `
+    <div class="meta"><span class="num">Missione ${mi + 1} di ${MISSIONS.length}</span><span class="chip">${m.items.length} domande</span></div>
+    <p class="sit">${esc(m.name)}</p>
+    <p class="lead">${esc(m.intro)}</p>
+    <button class="btn wide" id="go">Via</button>`;
+  const b = document.getElementById("go");
+  b.addEventListener("click", () => { st.shown[mi] = true; save(); render(); });
+  b.focus({ preventScroll: true });
+}
+
+function header(f) {
+  const m = MISSIONS[f.mi];
+  return `<div class="meta"><span class="num">Missione ${f.mi + 1} · ${f.ii + 1} / ${m.items.length}</span><span class="chip">${esc(m.name)}</span></div>`;
+}
+function nextBtn() {
+  const last = st.pos === FLAT.length - 1;
+  const endOfMission = !last && FLAT[st.pos + 1].mi !== FLAT[st.pos].mi;
+  return `<div class="actions"><span></span><button class="btn" id="next">${last ? "Vedi il risultato" : endOfMission ? "Missione successiva" : "Avanti"}</button></div>`;
+}
+function bindNext() {
+  const n = document.getElementById("next");
+  const fb = card.querySelector(".fb");
+  if (fb && fb.getBoundingClientRect().bottom > window.innerHeight) n.scrollIntoView({ behavior: "smooth", block: "end" });
+  if (n) { n.addEventListener("click", () => { st.pos++; st.cur = []; save(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); }); n.focus({ preventScroll: true }); }
+}
+
+function renderPick() {
+  const f = FLAT[st.pos], it = f.it, m = MISSIONS[f.mi];
+  const chosen = st.ans[st.pos], done = chosen !== null;
+  const grid = m.grid && it.o.length > 4;
+  let h = header(f);
+  h += `<p class="ask">${esc(it.ask || m.ask)}</p><p class="sit boxed">${esc(it.s)}</p>`;
+  h += `<div class="opts ${grid ? "grid" : ""}">`;
+  it.o.forEach((o, i) => {
+    let c = "opt";
+    if (done) c += i === it.a ? " right" : i === chosen ? " wrong" : " dim";
+    h += `<button class="${c}" data-i="${i}" ${done ? "disabled" : ""}><span class="k">${grid ? i + 1 : LET[i]}</span><span>${esc(o)}</span></button>`;
+  });
+  h += `</div>`;
+  if (done) {
+    const ok = chosen === it.a;
+    h += `<div class="fb ${ok ? "ok" : "ko"}"><strong>${ok ? "Giusto." : "Non proprio: " + esc(it.o[it.a]) + "."}</strong><span>${esc(it.e)}</span></div>` + nextBtn();
+  }
+  card.innerHTML = h;
+  card.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => {
+    if (st.ans[st.pos] !== null) return; st.ans[st.pos] = +b.dataset.i; save(); render();
+  }));
+  bindNext();
+}
+
+function renderOrder() {
+  const f = FLAT[st.pos], it = f.it, n = it.steps.length;
+  if (!st.orders[st.pos]) { st.orders[st.pos] = shuffled(n); save(); }
+  const pool = st.orders[st.pos];
+  const done = st.ans[st.pos] !== null;
+  const seq = done ? st.ans[st.pos] : st.cur;
+  let h = header(f) + `<p class="ask">${esc(it.ask)}</p><p class="sit boxed">${esc(it.s)}</p><div class="seq">`;
+  for (let i = 0; i < n; i++) {
+    const v = seq[i];
+    if (v === undefined) { h += `<div class="slot"><span class="n">${i + 1}</span><span>…</span></div>`; continue; }
+    let cls = "slot filled", fix = "";
+    if (done) { cls += v === i ? " right" : " wrong"; if (v !== i) fix = `<span class="fix">qui: ${esc(it.steps[i])}</span>`; }
+    h += `<div class="${cls}"><span class="n">${i + 1}</span><span>${esc(it.steps[v])}</span>${fix}</div>`;
+  }
+  h += `</div>`;
+  if (!done) {
+    const left = pool.filter(v => !seq.includes(v));
+    if (left.length) h += `<div class="pool">${left.map(v => `<button class="step" data-v="${v}">${esc(it.steps[v])}</button>`).join("")}</div>`;
+    h += `<div class="actions"><button class="btn ghost" id="undo" ${seq.length ? "" : "disabled"}>Annulla l'ultimo</button><button class="btn" id="check" ${seq.length === n ? "" : "disabled"}>Verifica</button></div>`;
+  } else {
+    const okCount = seq.filter((v, i) => v === i).length, ok = okCount === n;
+    h += `<div class="fb ${ok ? "ok" : "ko"}"><strong>${ok ? "Ordine giusto." : `${okCount} passi su ${n} al posto giusto.`}</strong><span>${esc(it.e)}</span></div>` + nextBtn();
+  }
+  card.innerHTML = h;
+  card.querySelectorAll(".step").forEach(b => b.addEventListener("click", () => { st.cur.push(+b.dataset.v); save(); render(); }));
+  const u = document.getElementById("undo"); if (u) u.addEventListener("click", () => { st.cur.pop(); save(); render(); });
+  const c = document.getElementById("check"); if (c) c.addEventListener("click", () => { st.ans[st.pos] = st.cur.slice(); st.cur = []; save(); render(); });
+  bindNext();
+}
+
+function renderEnd() {
+  const tot = FLAT.filter((_, k) => isRight(k)).length;
+  let h = `<div class="meta"><span class="num">Risultato</span><span class="chip">${Math.round(tot / FLAT.length * 100)}%</span></div>`;
+  h += `<div class="score"><span class="big">${tot}</span><span class="of">/ ${FLAT.length} risposte giuste</span></div><div class="bd">`;
+  MISSIONS.forEach((m, mi) => {
+    const ks = FLAT.map((f, k) => k).filter(k => FLAT[k].mi === mi);
+    const r = ks.filter(k => isRight(k)).length;
+    h += `<div class="row"><span>${mi + 1} · ${esc(m.name)}</span><span class="v">${r} / ${ks.length}</span><span class="track"><i style="width:${r / ks.length * 100}%"></i></span></div>`;
+  });
+  h += `</div><p class="muted">Tieni aperta questa pagina: tra poco vediamo insieme le soluzioni.</p>`;
+  const wrong = FLAT.map((f, k) => ({ f, k })).filter(x => !isRight(x.k));
+  if (wrong.length) {
+    h += `<div class="review"><h2>Da rivedere (${wrong.length})</h2>`;
+    wrong.forEach(({ f, k }) => {
+      const it = f.it;
+      if (it.type === "order") {
+        h += `<div class="rv"><span class="rq">${esc(it.s)}</span><span class="ra">Ordine giusto: <b>${it.steps.map(esc).join(" → ")}</b></span></div>`;
+      } else {
+        h += `<div class="rv"><span class="rq">${esc(it.s)}</span><span class="ry">Hai risposto: ${esc(it.o[st.ans[k]])}</span><span class="ra">Giusta: <b>${esc(it.o[it.a])}</b> · ${esc(it.e)}</span></div>`;
+      }
+    });
+    h += `</div>`;
+  }
+  h += `<div class="actions"><span></span><button class="btn ghost" id="again">Ricomincia da capo</button></div>`;
+  card.innerHTML = h;
+  document.getElementById("again").addEventListener("click", () => { st = fresh(); save(); render(); window.scrollTo({ top: 0 }); });
+}
+
+st = load() || fresh();
+if (!st.cur) st.cur = [];
+render();
+</script>
+
+</body>
+</html>
