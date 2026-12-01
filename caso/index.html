@@ -105,6 +105,44 @@ p { margin: 0; }
   -webkit-tap-highlight-color: transparent;
 }
 
+/* matching game: fixed labels (lifecycle activities, roles), shuffled cards to place */
+.hint { margin: 0; font-size: 13.5px; color: var(--muted); }
+.mpool { display: flex; flex-direction: column; gap: 6px; }
+.mcard {
+  font: inherit; font-size: 14.5px; line-height: 1.35; text-align: left; width: 100%; min-height: 44px;
+  border: 1px solid var(--accent); border-radius: 10px; padding: 10px 12px; background: var(--surface); color: var(--fg);
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.mcard.sel { background: var(--accent); color: var(--surface); }
+.mslots { display: flex; flex-direction: column; gap: 6px; }
+.mslot {
+  display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; min-height: 48px;
+  font: inherit; font-size: 14.5px; line-height: 1.35; color: var(--muted); background: var(--surface);
+  border: 1px dashed var(--line); border-radius: 10px; padding: 8px 12px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+button.mslot:focus-visible, .mcard:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mslot .lab { font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); }
+.mslot.target { border-color: var(--accent); }
+.mslot.filled { border-style: solid; border-color: transparent; background: var(--accent-soft); color: var(--fg); }
+.mslot.right { background: var(--ok-soft); cursor: default; }
+.mslot.wrong { background: var(--ko-soft); cursor: default; }
+.mslot .fix { color: var(--ko); font-size: 13px; }
+.mslot .note { color: var(--muted); font-size: 13px; }
+.selbar {
+  position: sticky; bottom: 8px; z-index: 2; background: var(--fg); color: var(--bg); border-radius: 10px;
+  padding: 9px 12px; font-size: 13.5px; box-shadow: 0 4px 14px rgba(0,0,0,.18);
+}
+.who { display: flex; flex-direction: column; gap: 6px; }
+.who label { font-weight: 600; font-size: 15px; }
+.who input {
+  font: inherit; font-size: 16px; color: var(--fg); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; width: 100%;
+}
+.who input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.err { color: var(--ko); font-size: 14px; }
+.saved { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.saved.ko { color: var(--ko); }
+
 .fb { border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
 .fb.ok { background: var(--ok-soft); }
 .fb.ko { background: var(--ko-soft); }
@@ -139,6 +177,7 @@ p { margin: 0; }
 @media (max-width: 400px) { .card { padding: 16px; } h1 { font-size: 21px; } .sit { font-size: 16px; } }
 @media (max-width: 340px) { .opts.grid { grid-template-columns: 1fr; } }
 </style>
+<script src="../config.js"></script>
 </head>
 <body>
 
@@ -166,40 +205,54 @@ const PR = ["Concentrarsi sul valore", "Partire dallo stato attuale", "Procedere
 // type "order": steps listed in the right order (shown shuffled).
 const MISSIONS = [
   { name: "Ciclo di vita", short: "1 Ciclo",
-    intro: "Otto momenti del progetto. Per ognuno scegli in quale delle otto attività del ciclo di vita dei prodotti e dei servizi cade.",
-    ask: "In quale attività del ciclo di vita siamo?", grid: true,
+    intro: "Otto momenti del progetto, mescolati. Abbinali alle otto attività del ciclo di vita dei prodotti e dei servizi: tocca un momento, poi l'attività in cui cade.",
     items: [
-      { s: `${Cl} vuole uscire da VMware Cloud on AWS: si raccolgono esigenze, vincoli e quanta capacità servirà nei prossimi anni.`, o: ACT, a: 0,
-        e: "Scoprire: capire esigenze, opportunità e vincoli prima di decidere la soluzione." },
-      { s: "Nimbus scrive il progetto di dettaglio del nuovo cluster: reti, cablaggio, storage, firewall.", o: ACT, a: 1,
-        e: "Progettare: definire una soluzione che rispetti i requisiti raccolti in Scoprire." },
-      { s: "Si ordinano i server Dell e le licenze VMware e HCX, e si ingaggia il fornitore che configurerà lo storage.", o: ACT, a: 2,
-        e: "Acquisire: procurare o allocare le risorse, comprese quelle dei fornitori." },
-      { s: "Si installano i server, si configura la rete virtuale, si collega HCX tra i due ambienti e si fanno i test.", o: ACT, a: 3,
-        e: "Costruire: creare, configurare e testare la soluzione, prima che serva qualcuno." },
-      { s: "Con HCX la prima rete e le sue macchine virtuali passano sul nuovo cluster, che entra in produzione.", o: ACT, a: 4,
-        e: "Mettere in esercizio: portare in produzione ciò che è stato costruito. Qui avviene una rete alla volta." },
-      { s: "Il nuovo cluster viene monitorato ogni giorno: capacità, prestazioni, allarmi, aggiornamenti pianificati.", o: ACT, a: 5,
-        e: "Far funzionare: mantenere le prestazioni concordate, dietro le quinte." },
-      { s: `Le applicazioni di ${CLIENTE} continuano a servire i loro utenti, ora dal nuovo cluster.`, o: ACT, a: 6,
-        e: "Erogare: il servizio raggiunge gli utenti. È il momento in cui il valore si vede." },
-      { s: "Dopo la migrazione una macchina virtuale è lenta: si apre un incidente e si ripristina il servizio.", o: ACT, a: 7,
-        e: "Supportare: ripristinare il normale funzionamento quando qualcosa va storto. Spesso riporta a Scoprire." }
+      { type: "match", ask: "Abbina ogni momento all'attività del ciclo di vita",
+        hint: "Tocca un momento, poi l'attività. Tocca un'attività già piena per liberarla.",
+        labels: ACT,
+        cards: [
+          `${Cl} vuole uscire da VMware Cloud on AWS: si raccolgono esigenze, vincoli e quanta capacità servirà nei prossimi anni.`,
+          "Nimbus scrive il progetto di dettaglio del nuovo cluster: reti, cablaggio, storage, firewall.",
+          "Si ordinano i server Dell e le licenze VMware e HCX, e si ingaggia il fornitore che configurerà lo storage.",
+          "Si installano i server, si configura la rete virtuale, si collega HCX tra i due ambienti e si fanno i test.",
+          "Con HCX la prima rete e le sue macchine virtuali passano sul nuovo cluster, che entra in produzione.",
+          "Il nuovo cluster viene monitorato ogni giorno: capacità, prestazioni, allarmi, aggiornamenti pianificati.",
+          `Le applicazioni di ${CLIENTE} continuano a servire i loro utenti, ora dal nuovo cluster.`,
+          "Dopo la migrazione una macchina virtuale è lenta: si apre un incidente e si ripristina il servizio."
+        ],
+        notes: [
+          "Capire esigenze, opportunità e vincoli prima di decidere la soluzione.",
+          "Definire una soluzione che rispetti i requisiti raccolti in Scoprire.",
+          "Procurare o allocare le risorse, comprese quelle dei fornitori.",
+          "Creare, configurare e testare la soluzione, prima che serva qualcuno.",
+          "Portare in produzione ciò che è stato costruito. Qui avviene una rete alla volta.",
+          "Mantenere le prestazioni concordate, dietro le quinte.",
+          "Il servizio raggiunge gli utenti. È il momento in cui il valore si vede.",
+          "Ripristinare il normale funzionamento quando qualcosa va storto. Spesso riporta a Scoprire."
+        ],
+        e: "Le attività non vanno per forza in sequenza: nel progetto Mettere in esercizio si ripete per ogni rete, e Supportare spesso riporta a Scoprire." }
     ] },
   { name: "Relazioni e valore", short: "2 Relazioni",
     intro: "Chi fa cosa nel progetto, che relazione c'è tra le parti, e cosa cambia nei costi e nei rischi.",
-    ask: "Che ruolo ha nella relazione di servizio?",
     items: [
-      { s: `Nimbus Reply, che progetta e segue la migrazione per ${CLIENTE}.`, o: ROLES, a: 0,
-        e: "Fornitore del servizio: eroga il servizio di progettazione e migrazione." },
-      { s: `La direzione di ${CLIENTE} che approva il budget del progetto.`, o: ROLES, a: 1,
-        e: "Sponsor: autorizza il budget per il consumo del servizio." },
-      { s: `Il team infrastruttura di ${CLIENTE}, che definisce requisiti e risultati attesi e collauda.`, o: ROLES, a: 2,
-        e: "Cliente: definisce i requisiti e si assume la responsabilità degli outcome." },
-      { s: "Chi ogni giorno usa le applicazioni ospitate su quei server.", o: ROLES, a: 3,
-        e: "Utente: usa il servizio. Spesso non sa nemmeno che c'è stata una migrazione, ed è un buon segno." },
-      { s: "Dell, Broadcom, Cisco, Check Point.", o: ROLES, a: 4,
-        e: "Forniscono i prodotti (server, VMware e HCX, rete, firewall) su cui il servizio si basa." },
+      { type: "match", ask: "Abbina ogni parte al suo ruolo nella relazione di servizio",
+        hint: "Tocca una parte, poi il ruolo. Tocca un ruolo già pieno per liberarlo.",
+        labels: ROLES,
+        cards: [
+          `Nimbus Reply, che progetta e segue la migrazione per ${CLIENTE}.`,
+          `La direzione di ${CLIENTE} che approva il budget del progetto.`,
+          `Il team infrastruttura di ${CLIENTE}, che definisce requisiti e risultati attesi e collauda.`,
+          "Chi ogni giorno usa le applicazioni ospitate su quei server.",
+          "Dell, Broadcom, Cisco, Check Point."
+        ],
+        notes: [
+          "Eroga il servizio di progettazione e migrazione.",
+          "Autorizza il budget per il consumo del servizio.",
+          "Definisce i requisiti e si assume la responsabilità degli outcome.",
+          "Usa il servizio. Spesso non sa nemmeno che c'è stata una migrazione, ed è un buon segno.",
+          "Forniscono i prodotti (server, VMware e HCX, rete, firewall) su cui il servizio si basa."
+        ],
+        e: "Sponsor e cliente possono essere nella stessa organizzazione ma sono ruoli diversi: uno paga, l'altro definisce cosa serve." },
       { s: `Il servizio è progettato su misura per ${CLIENTE}, con un contratto e obiettivi di risultato concordati. Che tipo di relazione è?`,
         ask: "Che tipo di relazione di servizio è?", o: ["Base", "Cooperativa", "Collaborativa"], a: 1,
         e: "Cooperativa: servizi configurati sul cliente, accordi orientati agli outcome, obiettivo il miglioramento. Base sarebbe un servizio standard a catalogo; collaborativa richiede obiettivi strategici condivisi, spesso senza un accordo formale." },
@@ -259,9 +312,18 @@ const MISSIONS = [
 // flat list of items with mission index
 const FLAT = [];
 MISSIONS.forEach((m, mi) => m.items.forEach((it, ii) => FLAT.push({ mi, ii, it })));
-const KEY = "itil5-caso-v1";
+// Every pick or ordering question is worth 1 point, every pair of a matching game 1 point.
+const weight = it => it.type === "match" ? it.labels.length : 1;
+const TOTAL = FLAT.reduce((s, f) => s + weight(f.it), 0);
+const KEY = "itil5-caso-v2";
+const NAME_KEY = "itil5-quiz-name"; // shared with the quiz, so the name is already filled in
+const QUIZ_ID = "itil5-caso";
+const CFG = window.QUIZ_CONFIG || {};
+const DB_ON = !!(CFG.supabaseUrl && CFG.supabaseAnonKey);
 const LET = "ABCDEFGH";
-let st; // { pos: -1 intro | index into FLAT | FLAT.length end, ans: [], shown: {mission index: true}, orders: {} }
+let st; // { pos: -1 intro | index into FLAT | FLAT.length end, ans: [], shown: {}, orders: {}, cur: [], name, saved }
+let sel = null; // matching game: card currently picked up (not persisted)
+let saving = false;
 
 const card = document.getElementById("card");
 const mbar = document.getElementById("missions");
@@ -271,24 +333,42 @@ function load() {
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.ans) && s.ans.length === FLAT.length) return s; } catch (e) {}
   return null;
 }
-function fresh() { return { pos: -1, ans: new Array(FLAT.length).fill(null), shown: {}, orders: {}, cur: [] }; }
-function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
-function shuffled(n) { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-function isRight(k) {
+function savedName() { try { return localStorage.getItem(NAME_KEY) || ""; } catch (e) { return ""; } }
+function fresh() { return { pos: -1, ans: new Array(FLAT.length).fill(null), shown: {}, orders: {}, cur: [], name: savedName(), saved: false }; }
+function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"); }
+function shuffled(n) {
+  const a = [...Array(n).keys()];
+  for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  if (n > 2 && a.every((v, i) => v === i)) return shuffled(n);
+  return a;
+}
+// One entry per point: true / false / null (not answered yet).
+function points(k) {
   const it = FLAT[k].it, a = st.ans[k];
-  if (a === null) return null;
-  if (it.type === "order") return a.every((v, i) => v === i);
-  return a === it.a;
+  if (it.type === "match") return a === null ? new Array(it.labels.length).fill(null) : a.map((c, i) => c === i);
+  if (a === null) return [null];
+  if (it.type === "order") return [a.every((v, i) => v === i)];
+  return [a === it.a];
+}
+const missionKs = mi => FLAT.map((f, k) => k).filter(k => FLAT[k].mi === mi);
+const got = ks => ks.reduce((s, k) => s + points(k).filter(p => p === true).length, 0);
+const outOf = ks => ks.reduce((s, k) => s + weight(FLAT[k].it), 0);
+function describe(m) {
+  const pairs = m.items.filter(it => it.type === "match").reduce((s, it) => s + it.labels.length, 0);
+  const qs = m.items.filter(it => it.type !== "match").length;
+  const parts = [];
+  if (pairs) parts.push(`${pairs} abbinamenti`);
+  if (qs) parts.push(`${qs} ${qs === 1 ? "domanda" : "domande"}`);
+  return parts.join(" + ");
 }
 
 function drawMissions() {
   const curM = st.pos >= 0 && st.pos < FLAT.length ? FLAT[st.pos].mi : -1;
   mbar.innerHTML = MISSIONS.map((m, mi) => {
-    const bars = FLAT.map((f, k) => ({ f, k })).filter(x => x.f.mi === mi).map(x => {
-      const r = isRight(x.k);
-      const c = r === true ? "ok" : r === false ? "ko" : x.k === st.pos ? "cur" : "";
+    const bars = missionKs(mi).map(k => points(k).map(r => {
+      const c = r === true ? "ok" : r === false ? "ko" : k === st.pos ? "cur" : "";
       return `<span class="${c}"></span>`;
-    }).join("");
+    }).join("")).join("");
     return `<div class="m ${mi === curM ? "cur" : ""}"><span class="lab">${esc(m.short)}</span><div class="bar">${bars}</div></div>`;
   }).join("");
 }
@@ -300,10 +380,11 @@ function render() {
   const f = FLAT[st.pos];
   if (f.ii === 0 && !st.shown[f.mi]) return renderMissionIntro(f.mi);
   if (f.it.type === "order") return renderOrder();
+  if (f.it.type === "match") return renderMatch();
   renderPick();
 }
 
-function renderIntro() {
+function renderIntro(msg) {
   card.innerHTML = `
     <div class="meta"><span class="num">Prima di iniziare</span><span class="chip">circa 8 minuti</span></div>
     <p class="lead">Il caso è quello che abbiamo appena visto in aula: ${esc(CLIENTE)}, ente pubblico, riporta i suoi server virtuali da un cloud in affitto a un data center proprio.</p>
@@ -313,27 +394,39 @@ function renderIntro() {
       <li><b>Come</b><span>HCX sposta le macchine virtuali una rete alla volta, senza cambiare gli indirizzi IP.</span></li>
       <li><b>Chi</b><span>${esc(Cl)}, Nimbus Reply (progetto e migrazione), un fornitore per lo storage, Dell, Broadcom, Cisco, Check Point.</span></li>
     </ul>
-    <ol class="mlist">${MISSIONS.map((m, i) => `<li><span class="n">${i + 1}</span><span><b>${esc(m.name)}</b> · ${m.items.length} ${m.items.length === 1 ? "domanda" : "domande"}</span></li>`).join("")}</ol>
+    <ol class="mlist">${MISSIONS.map((m, i) => `<li><span class="n">${i + 1}</span><span><b>${esc(m.name)}</b> · ${describe(m)}</span></li>`).join("")}</ol>
     <p class="muted">Dopo ogni risposta vedi subito se è giusta e perché. Alla fine trovi il punteggio per missione.</p>
-    <button class="btn wide" id="go">Inizia</button>`;
-  document.getElementById("go").addEventListener("click", () => { st.pos = 0; save(); render(); });
+    <form class="who" id="who" novalidate>
+      <label for="name">Come ti chiami?</label>
+      <input id="name" type="text" autocomplete="name" maxlength="80" placeholder="Nome e cognome" value="${esc(st.name || "")}">
+      ${msg ? `<p class="err" role="alert">${esc(msg)}</p>` : ""}
+      <button class="btn wide" id="go" type="submit">Inizia</button>
+    </form>`;
+  document.getElementById("who").addEventListener("submit", e => {
+    e.preventDefault();
+    const v = document.getElementById("name").value.replace(/\s+/g, " ").trim();
+    if (v.length < 2) return renderIntro("Scrivi il tuo nome per iniziare.");
+    st.name = v;
+    try { localStorage.setItem(NAME_KEY, v); } catch (_) {}
+    st.pos = 0; save(); render();
+  });
 }
 
 function renderMissionIntro(mi) {
   const m = MISSIONS[mi];
   card.innerHTML = `
-    <div class="meta"><span class="num">Missione ${mi + 1} di ${MISSIONS.length}</span><span class="chip">${m.items.length} domande</span></div>
+    <div class="meta"><span class="num">Missione ${mi + 1} di ${MISSIONS.length}</span><span class="chip">${describe(m)}</span></div>
     <p class="sit">${esc(m.name)}</p>
     <p class="lead">${esc(m.intro)}</p>
     <button class="btn wide" id="go">Via</button>`;
   const b = document.getElementById("go");
-  b.addEventListener("click", () => { st.shown[mi] = true; save(); render(); });
+  b.addEventListener("click", () => { st.shown[mi] = true; save(); render(); window.scrollTo({ top: 0 }); });
   b.focus({ preventScroll: true });
 }
 
 function header(f) {
   const m = MISSIONS[f.mi];
-  return `<div class="meta"><span class="num">Missione ${f.mi + 1} · ${f.ii + 1} / ${m.items.length}</span><span class="chip">${esc(m.name)}</span></div>`;
+  return `<div class="meta"><span class="num">Missione ${f.mi + 1}${m.items.length > 1 ? ` · ${f.ii + 1} / ${m.items.length}` : ""}</span><span class="chip">${esc(m.name)}</span></div>`;
 }
 function nextBtn() {
   const last = st.pos === FLAT.length - 1;
@@ -343,8 +436,8 @@ function nextBtn() {
 function bindNext() {
   const n = document.getElementById("next");
   const fb = card.querySelector(".fb");
-  if (fb && fb.getBoundingClientRect().bottom > window.innerHeight) n.scrollIntoView({ behavior: "smooth", block: "end" });
-  if (n) { n.addEventListener("click", () => { st.pos++; st.cur = []; save(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); }); n.focus({ preventScroll: true }); }
+  if (fb && n && fb.getBoundingClientRect().bottom > window.innerHeight) n.scrollIntoView({ behavior: "smooth", block: "end" });
+  if (n) { n.addEventListener("click", () => { st.pos++; st.cur = []; sel = null; save(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); }); n.focus({ preventScroll: true }); }
 }
 
 function renderPick() {
@@ -401,23 +494,115 @@ function renderOrder() {
   bindNext();
 }
 
+// Matching game. st.cur[slot] = index of the card placed on that label (null = empty).
+// Card i belongs to label i; the pool shows the cards in a shuffled order.
+function renderMatch() {
+  const f = FLAT[st.pos], it = f.it, n = it.labels.length;
+  if (!st.orders[st.pos]) { st.orders[st.pos] = shuffled(n); save(); }
+  if (!Array.isArray(st.cur) || st.cur.length !== n) st.cur = new Array(n).fill(null);
+  const done = st.ans[st.pos] !== null;
+  const placed = done ? st.ans[st.pos] : st.cur;
+  let h = header(f) + `<p class="ask">${esc(it.ask)}</p>`;
+  if (!done) {
+    const left = st.orders[st.pos].filter(v => !placed.includes(v));
+    h += `<p class="hint">${esc(it.hint)}</p>`;
+    if (left.length) h += `<div class="mpool">${left.map(v => `<button class="mcard ${sel === v ? "sel" : ""}" data-v="${v}" aria-pressed="${sel === v}">${esc(it.cards[v])}</button>`).join("")}</div>`;
+  }
+  h += `<div class="mslots">`;
+  for (let i = 0; i < n; i++) {
+    const v = placed[i];
+    if (done) {
+      const ok = v === i;
+      h += `<div class="mslot filled ${ok ? "right" : "wrong"}"><span class="lab">${ok ? "✓" : "✗"} ${esc(it.labels[i])}</span><span>${esc(it.cards[v])}</span>`;
+      if (!ok) h += `<span class="fix">Qui andava: ${esc(it.cards[i])}</span>`;
+      h += `<span class="note">${esc(it.notes[i])}</span></div>`;
+    } else {
+      const filled = v !== null && v !== undefined;
+      const text = filled ? esc(it.cards[v]) : sel !== null ? "Tocca per mettere qui" : "…";
+      h += `<button class="mslot ${filled ? "filled" : ""} ${sel !== null ? "target" : ""}" data-s="${i}"><span class="lab">${esc(it.labels[i])}</span><span>${text}</span></button>`;
+    }
+  }
+  h += `</div>`;
+  if (!done) {
+    const full = placed.every(v => v !== null);
+    if (sel !== null) h += `<div class="selbar">Selezionato: ${esc(it.cards[sel].length > 70 ? it.cards[sel].slice(0, 68) + "…" : it.cards[sel])}</div>`;
+    h += `<div class="actions"><button class="btn ghost" id="clear" ${placed.some(v => v !== null) ? "" : "disabled"}>Svuota</button><button class="btn" id="check" ${full ? "" : "disabled"}>Verifica</button></div>`;
+  } else {
+    const okCount = placed.filter((v, i) => v === i).length;
+    h += `<div class="fb ${okCount === n ? "ok" : "ko"}"><strong>${okCount === n ? "Tutti giusti." : `${okCount} abbinamenti su ${n} giusti.`}</strong><span>${esc(it.e)}</span></div>` + nextBtn();
+  }
+  card.innerHTML = h;
+  card.querySelectorAll(".mcard").forEach(b => b.addEventListener("click", () => { sel = sel === +b.dataset.v ? null : +b.dataset.v; render(); }));
+  card.querySelectorAll("button.mslot").forEach(b => b.addEventListener("click", () => {
+    const i = +b.dataset.s;
+    if (sel !== null) { st.cur[i] = sel; sel = null; }
+    else if (st.cur[i] !== null) st.cur[i] = null;
+    else return;
+    save(); render();
+  }));
+  const c = document.getElementById("clear"); if (c) c.addEventListener("click", () => { st.cur = new Array(n).fill(null); sel = null; save(); render(); });
+  const k = document.getElementById("check"); if (k) k.addEventListener("click", () => { st.ans[st.pos] = st.cur.slice(); st.cur = []; sel = null; save(); render(); });
+  bindNext();
+}
+
+// One row per point, readable in the dashboard without this file.
+function details() {
+  const out = [];
+  FLAT.forEach((f, k) => {
+    const it = f.it, a = st.ans[k], m = MISSIONS[f.mi].name;
+    if (it.type === "match") {
+      it.labels.forEach((lab, i) => {
+        const j = a ? a.indexOf(i) : -1;
+        out.push({ m, q: it.cards[i], ok: j === i, r: j >= 0 ? it.labels[j] : null, g: lab });
+      });
+    } else if (it.type === "order") {
+      out.push({ m, q: it.s, ok: !!a && a.every((v, i) => v === i), r: a ? a.map(v => it.steps[v]).join(" → ") : null, g: it.steps.join(" → ") });
+    } else {
+      out.push({ m, q: it.s, ok: a === it.a, r: a === null ? null : it.o[a], g: it.o[it.a] });
+    }
+  });
+  return out;
+}
+
+async function saveResult(tot) {
+  if (!DB_ON || st.saved || saving) return null;
+  saving = true;
+  try {
+    const r = await fetch(`${CFG.supabaseUrl}/rest/v1/quiz_results`, {
+      method: "POST",
+      headers: { apikey: CFG.supabaseAnonKey, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify({ quiz_id: QUIZ_ID, name: st.name || savedName() || "Anonimo", score: tot, total: TOTAL, pct: Math.round(tot / TOTAL * 100), shuffled: true, answers: details() })
+    });
+    if (r.ok) { st.saved = true; save(); }
+    return r.ok;
+  } catch (_) { return false; }
+  finally { saving = false; }
+}
+
 function renderEnd() {
-  const tot = FLAT.filter((_, k) => isRight(k)).length;
-  let h = `<div class="meta"><span class="num">Risultato</span><span class="chip">${Math.round(tot / FLAT.length * 100)}%</span></div>`;
-  h += `<div class="score"><span class="big">${tot}</span><span class="of">/ ${FLAT.length} risposte giuste</span></div><div class="bd">`;
+  const allKs = FLAT.map((f, k) => k);
+  const tot = got(allKs);
+  let h = `<div class="meta"><span class="num">Risultato${st.name ? " di " + esc(st.name) : ""}</span><span class="chip">${Math.round(tot / TOTAL * 100)}%</span></div>`;
+  h += `<div class="score"><span class="big">${tot}</span><span class="of">/ ${TOTAL} risposte giuste</span></div><div class="bd">`;
   MISSIONS.forEach((m, mi) => {
-    const ks = FLAT.map((f, k) => k).filter(k => FLAT[k].mi === mi);
-    const r = ks.filter(k => isRight(k)).length;
-    h += `<div class="row"><span>${mi + 1} · ${esc(m.name)}</span><span class="v">${r} / ${ks.length}</span><span class="track"><i style="width:${r / ks.length * 100}%"></i></span></div>`;
+    const ks = missionKs(mi), r = got(ks), of = outOf(ks);
+    h += `<div class="row"><span>${mi + 1} · ${esc(m.name)}</span><span class="v">${r} / ${of}</span><span class="track"><i style="width:${r / of * 100}%"></i></span></div>`;
   });
   h += `</div><p class="muted">Tieni aperta questa pagina: tra poco vediamo insieme le soluzioni.</p>`;
-  const wrong = FLAT.map((f, k) => ({ f, k })).filter(x => !isRight(x.k));
+  h += `<span class="saved" id="saved">${DB_ON ? (st.saved ? `Risultato salvato a nome di ${esc(st.name)}.` : "Salvataggio del risultato…") : ""}</span>`;
+  const wrong = allKs.filter(k => points(k).some(p => p !== true));
   if (wrong.length) {
-    h += `<div class="review"><h2>Da rivedere (${wrong.length})</h2>`;
-    wrong.forEach(({ f, k }) => {
-      const it = f.it;
+    h += `<div class="review"><h2>Da rivedere</h2>`;
+    wrong.forEach(k => {
+      const it = FLAT[k].it;
       if (it.type === "order") {
         h += `<div class="rv"><span class="rq">${esc(it.s)}</span><span class="ra">Ordine giusto: <b>${it.steps.map(esc).join(" → ")}</b></span></div>`;
+      } else if (it.type === "match") {
+        const a = st.ans[k];
+        it.labels.forEach((lab, i) => {
+          if (a[i] === i) return;
+          h += `<div class="rv"><span class="rq">${esc(lab)}</span><span class="ry">Hai messo: ${esc(it.cards[a[i]])}</span><span class="ra">Giusto: <b>${esc(it.cards[i])}</b></span></div>`;
+        });
       } else {
         h += `<div class="rv"><span class="rq">${esc(it.s)}</span><span class="ry">Hai risposto: ${esc(it.o[st.ans[k]])}</span><span class="ra">Giusta: <b>${esc(it.o[it.a])}</b> · ${esc(it.e)}</span></div>`;
       }
@@ -426,11 +611,18 @@ function renderEnd() {
   }
   h += `<div class="actions"><span></span><button class="btn ghost" id="again">Ricomincia da capo</button></div>`;
   card.innerHTML = h;
-  document.getElementById("again").addEventListener("click", () => { st = fresh(); save(); render(); window.scrollTo({ top: 0 }); });
+  document.getElementById("again").addEventListener("click", () => { st = fresh(); sel = null; save(); render(); window.scrollTo({ top: 0 }); });
+  if (DB_ON && !st.saved) saveResult(tot).then(ok => {
+    const s = document.getElementById("saved");
+    if (!s || ok === null) return;
+    s.textContent = ok ? `Risultato salvato a nome di ${st.name}.` : "Non è stato possibile salvare il risultato. Ricarica la pagina per riprovare.";
+    s.classList.toggle("ko", !ok);
+  });
 }
 
 st = load() || fresh();
-if (!st.cur) st.cur = [];
+if (!Array.isArray(st.cur)) st.cur = [];
+if (!st.name) st.name = savedName();
 render();
 </script>
 

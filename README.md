@@ -54,8 +54,13 @@ Esercizio individuale della seconda parte pratica: quattro missioni sul caso di 
 (ciclo di vita, relazioni e valore, flusso del valore, principi e miglioramento), 29 domande, circa 8 minuti.
 Online su `https://<utente>.github.io/itil5-quiz/caso/`. `caso/qr.png` è il QR di quell'indirizzo, già nelle slide.
 
-- Le missioni sono nell'array `MISSIONS` dentro `caso/index.html`. Ogni domanda ha `s` (situazione), `o` (opzioni),
-  `a` (indice della risposta giusta) ed `e` (spiegazione); quella con `type: "order"` ha `steps` già nell'ordine giusto
-  e la pagina li mescola.
+- Le missioni sono nell'array `MISSIONS` dentro `caso/index.html`. Tre tipi di domanda:
+  - scelta singola: `s` (situazione), `o` (opzioni), `a` (indice della risposta giusta), `e` (spiegazione);
+  - `type: "order"`: `steps` già nell'ordine giusto, la pagina li mescola;
+  - `type: "match"` (abbina le card): `labels` (es. le attività del ciclo di vita) e `cards` nello stesso ordine,
+    cioè `cards[i]` va su `labels[i]`; `notes[i]` è la spiegazione mostrata dopo la verifica. Ogni abbinamento vale un punto.
+- All'inizio chiede il nome (lo stesso campo del quiz, già compilato se l'hai fatto) e a fine esercizio salva il risultato
+  su Supabase con `quiz_id = "itil5-caso"`. Nella dashboard `admin.html` scegli «Caso reale» nel menu Quiz:
+  vedi anche le risposte giuste per missione.
 - La pagina è pubblica e non nomina il cliente: la costante `CLIENTE` vale «il cliente». Per mostrare il nome basta cambiarla.
 - Il progresso resta salvato nel browser, così chi ricarica la pagina non perde le risposte.

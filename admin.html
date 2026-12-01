@@ -76,6 +76,8 @@ tr.detail td { background: var(--bg); }
 .mq { display: grid; grid-template-columns: 1fr 160px 48px; gap: 12px; align-items: center; font-size: 14px; }
 .bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
 .bar span { display: block; height: 100%; background: var(--ko); border-radius: 4px; }
+.bar.ok span { background: var(--ok); }
+.ans .mhead { list-style: none; margin: 8px 0 0 -18px; font-family: var(--font-mono); font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
 .mq .p { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--font-mono); font-size: 13px; }
 .empty { color: var(--muted); padding: 12px 0; }
 [hidden] { display: none !important; }
@@ -121,10 +123,15 @@ tr.detail td { background: var(--bg); }
     </div>
     <div class="tablewrap">
       <table>
-        <thead><tr><th>Data</th><th>Nome</th><th class="num">Punti</th><th class="num">%</th><th>Esito</th><th class="hide-sm">Ordine</th></tr></thead>
+        <thead><tr><th>Data</th><th>Nome</th><th class="num">Punti</th><th class="num">%</th><th id="th-esito">Esito</th><th class="hide-sm" id="th-ordine">Ordine</th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
     </div>
+  </section>
+
+  <section class="card" id="missions-card" hidden>
+    <h2>Risposte giuste per missione</h2>
+    <div class="miss" id="missions"></div>
   </section>
 
   <section class="card">
@@ -137,8 +144,11 @@ tr.detail td { background: var(--bg); }
 const CFG = window.QUIZ_CONFIG || {};
 const URL_ = (CFG.supabaseUrl || "").replace(/\/$/, "");
 const KEY = CFG.supabaseAnonKey || "";
-const PASS = 65;
+const QUIZ_NAMES = { "itil5-parte1": "Quiz · 15 domande", "itil5-caso": "Caso reale · 4 missioni" };
+const PASS_BY = { "itil5-parte1": 65 }; // exam threshold, only meaningful for the quiz
 const LETTERS = ["A", "B", "C", "D"];
+// Quiz rows store {scelta, corretta} as option indexes; caso rows store {ok, r (given), g (right), m (mission)}.
+const okOf = a => a.ok !== undefined ? !!a.ok : a.scelta === a.corretta;
 const $ = id => document.getElementById(id);
 let session = null, all = [], openId = null;
 
@@ -194,9 +204,9 @@ async function load() {
       if (page.length < 1000) break;
     }
     all = rows;
-    const quizzes = [...new Set(all.map(r => r.quiz_id))];
-    const cur = $("quiz").value;
-    $("quiz").innerHTML = `<option value="">Tutti</option>` + quizzes.map(q => `<option${q === cur ? " selected" : ""}>${esc(q)}</option>`).join("");
+    const quizzes = [...new Set([...Object.keys(QUIZ_NAMES), ...all.map(r => r.quiz_id)])];
+    const cur = $("quiz").value || quizzes[0];
+    $("quiz").innerHTML = quizzes.map(q => `<option value="${esc(q)}"${q === cur ? " selected" : ""}>${esc(QUIZ_NAMES[q] || q)}</option>`).join("");
     draw();
   } catch (e) { appError(e.message); }
   finally { $("reload").disabled = false; }
@@ -216,6 +226,7 @@ function filtered() {
 
 function draw() {
   const rows = filtered();
+  const PASS = PASS_BY[$("quiz").value];
   const people = new Set(rows.map(r => r.name.trim().toLowerCase())).size;
   const avg = rows.length ? Math.round(rows.reduce((s, r) => s + r.pct, 0) / rows.length) : null;
   const passed = rows.filter(r => r.pct >= PASS).length;
@@ -223,27 +234,52 @@ function draw() {
     [rows.length, "Tentativi"],
     [people, "Persone"],
     [avg === null ? "–" : avg + "%", "Punteggio medio"],
-    [rows.length ? Math.round(passed / rows.length * 100) + "%" : "–", `Sopra la soglia del ${PASS}%`]
+    PASS
+      ? [rows.length ? Math.round(passed / rows.length * 100) + "%" : "–", `Sopra la soglia del ${PASS}%`]
+      : [rows.length ? Math.max(...rows.map(r => r.pct)) + "%" : "–", "Punteggio migliore"]
   ].map(([v, l]) => `<div class="kpi"><span class="v">${v}</span><span class="l">${l}</span></div>`).join("");
+  $("th-esito").textContent = PASS ? "Esito" : "";
+  $("th-ordine").textContent = PASS ? "Ordine" : "";
 
   let h = "";
   rows.forEach(r => {
     const pass = r.pct >= PASS;
-    h += `<tr class="row" data-id="${r.id}" tabindex="0" aria-expanded="${openId === r.id}"><td>${fmtDate(r.created_at)}</td><td>${esc(r.name)}</td><td class="num">${r.score}/${r.total}</td><td class="num">${r.pct}%</td><td><span class="pill ${pass ? "pass" : "fail"}">${pass ? "Sopra" : "Sotto"}</span></td><td class="hide-sm muted">${r.shuffled ? "casuale" : "normale"}</td></tr>`;
+    const esito = PASS ? `<span class="pill ${pass ? "pass" : "fail"}">${pass ? "Sopra" : "Sotto"}</span>` : "";
+    const ordine = PASS ? (r.shuffled ? "casuale" : "normale") : "";
+    h += `<tr class="row" data-id="${r.id}" tabindex="0" aria-expanded="${openId === r.id}"><td>${fmtDate(r.created_at)}</td><td>${esc(r.name)}</td><td class="num">${r.score}/${r.total}</td><td class="num">${r.pct}%</td><td>${esito}</td><td class="hide-sm muted">${ordine}</td></tr>`;
     if (openId === r.id) {
+      let lastM = null;
       const items = (r.answers || []).map(a => {
-        const ok = a.scelta === a.corretta;
-        return `<li><span class="${ok ? "ok" : "ko"}">${ok ? "✓" : "✗"}</span> ${esc(a.q)} <span class="muted">· risposta ${a.scelta == null ? "–" : LETTERS[a.scelta]}${ok ? "" : `, corretta ${LETTERS[a.corretta]}`}</span></li>`;
+        const ok = okOf(a);
+        let pre = "";
+        if (a.m && a.m !== lastM) { lastM = a.m; pre = `<li class="mhead">${esc(a.m)}</li>`; }
+        const detail = a.ok !== undefined
+          ? `risposta: ${esc(a.r ?? "–")}${ok ? "" : ` · giusta: ${esc(a.g)}`}`
+          : `risposta ${a.scelta == null ? "–" : LETTERS[a.scelta]}${ok ? "" : `, corretta ${LETTERS[a.corretta]}`}`;
+        return `${pre}<li><span class="${ok ? "ok" : "ko"}">${ok ? "✓" : "✗"}</span> ${esc(a.q)} <span class="muted">· ${detail}</span></li>`;
       }).join("");
       h += `<tr class="detail"><td colspan="6"><ol class="ans">${items || "<li>Nessun dettaglio</li>"}</ol><p style="margin:10px 0 0"><button class="del" data-del="${r.id}">Elimina questo tentativo</button></p></td></tr>`;
     }
   });
   $("rows").innerHTML = h || `<tr><td colspan="6" class="empty">${all.length ? "Nessun risultato con questi filtri." : "Ancora nessun risultato."}</td></tr>`;
 
+  const mstats = new Map();
+  rows.forEach(r => (r.answers || []).forEach(a => {
+    if (!a.m) return;
+    const s = mstats.get(a.m) || { n: 0, ok: 0 };
+    s.n++; if (okOf(a)) s.ok++;
+    mstats.set(a.m, s);
+  }));
+  $("missions-card").hidden = !mstats.size;
+  $("missions").innerHTML = [...mstats].map(([m, s]) => {
+    const p = Math.round(s.ok / s.n * 100);
+    return `<div class="mq"><span>${esc(m)}</span><span class="bar ok" title="${s.ok} giuste su ${s.n}"><span style="width:${p}%"></span></span><span class="p">${p}%</span></div>`;
+  }).join("");
+
   const stats = new Map();
   rows.forEach(r => (r.answers || []).forEach(a => {
     const s = stats.get(a.q) || { q: a.q, n: 0, wrong: 0 };
-    s.n++; if (a.scelta !== a.corretta) s.wrong++;
+    s.n++; if (!okOf(a)) s.wrong++;
     stats.set(a.q, s);
   }));
   const list = [...stats.values()].map(s => ({ ...s, p: Math.round(s.wrong / s.n * 100) })).sort((a, b) => b.p - a.p || b.n - a.n);
@@ -258,8 +294,9 @@ function csv() {
   const cell = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const head = ["data", "nome", "quiz", "punti", "totale", "percentuale", "esito", "ordine", ...qs.map((_, i) => `D${i + 1}`)];
   const lines = rows.map(r => {
-    const byQ = new Map((r.answers || []).map(a => [a.q, a.scelta === a.corretta ? "OK" : "KO"]));
-    return [fmtDate(r.created_at), r.name, r.quiz_id, r.score, r.total, r.pct, r.pct >= PASS ? "sopra" : "sotto", r.shuffled ? "casuale" : "normale", ...qs.map(q => byQ.get(q) || "")].map(cell).join(";");
+    const byQ = new Map((r.answers || []).map(a => [a.q, okOf(a) ? "OK" : "KO"]));
+    const PASS = PASS_BY[r.quiz_id];
+    return [fmtDate(r.created_at), r.name, QUIZ_NAMES[r.quiz_id] || r.quiz_id, r.score, r.total, r.pct, PASS ? (r.pct >= PASS ? "sopra" : "sotto") : "", r.shuffled ? "casuale" : "normale", ...qs.map(q => byQ.get(q) || "")].map(cell).join(";");
   });
   const legend = qs.map((q, i) => cell(`D${i + 1}: ${q}`)).join("\n");
   const blob = new Blob(["﻿" + [head.map(cell).join(";"), ...lines, "", legend].join("\n")], { type: "text/csv;charset=utf-8" });
